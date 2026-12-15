@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 const btn = (on: boolean) =>
   `label border px-3 py-2 transition-colors ${on ? "border-ink bg-ink text-ivory" : "border-ink/25 hover:border-ink"}`;
@@ -416,6 +416,79 @@ export function IrrigationLoopDemo() {
         <input type="range" min={20} max={80} value={threshold} onChange={(e) => setThreshold(+e.target.value)} className="mt-2 w-full accent-burgundy" />
       </label>
       <p className="mt-2 text-sm text-graphite">Simulated soil curve. Shaded bands show when the pump runs.</p>
+    </div>
+  );
+}
+
+/* ───────────── Manan: 4-2-6 paced breathing (same timings as the app) ───────────── */
+export function BreathingDemo() {
+  const phases = [
+    { label: "Breathe in", secs: 4, scale: 1 },
+    { label: "Hold", secs: 2, scale: 1 },
+    { label: "Breathe out", secs: 6, scale: 0.55 },
+  ];
+  const [running, setRunning] = useState(false);
+  const [phase, setPhase] = useState(2);
+  const [left, setLeft] = useState(0);
+  const [rounds, setRounds] = useState(0);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!running) return;
+    let p = 0;
+    let remaining = phases[0].secs;
+    timer.current = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        p = (p + 1) % phases.length;
+        if (p === 0) setRounds((r) => r + 1);
+        remaining = phases[p].secs;
+        setPhase(p);
+      }
+      setLeft(remaining);
+    }, 1000);
+    return () => {
+      if (timer.current) window.clearInterval(timer.current);
+    };
+  }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const ph = phases[phase];
+  return (
+    <div className="grid items-center gap-10 md:grid-cols-[1fr_16rem]">
+      <div className="flex aspect-[16/10] items-center justify-center bg-paper/70">
+        <div className="relative flex h-[min(52vw,18rem)] w-[min(52vw,18rem)] items-center justify-center">
+          <span className="absolute inset-0 rounded-full border border-ink/15" aria-hidden="true" />
+          <span
+            className="absolute inset-0 rounded-full bg-sage/70"
+            style={{
+              transform: `scale(${running ? ph.scale : 0.55})`,
+              transition: running ? `transform ${ph.secs}s ${phase === 1 ? "linear" : "ease-in-out"}` : "transform .6s",
+            }}
+            aria-hidden="true"
+          />
+          <p className="relative text-center" aria-live="polite">
+            <span className="display-italic block text-3xl">{running ? ph.label : "Ready"}</span>
+            {running && <span className="label mt-1 block text-graphite">{left}s</span>}
+          </p>
+        </div>
+      </div>
+      <div className="space-y-5">
+        <p className="text-graphite">Breathe in for 4 seconds, hold for 2, then breathe out for 6. The longer out-breath is what helps you slow down.</p>
+        <button
+          type="button"
+          onClick={() => {
+            if (!running) {
+              setPhase(0);
+              setLeft(phases[0].secs);
+            }
+            setRunning(!running);
+          }}
+          className={btn(running)}
+        >
+          {running ? "Stop" : "Start breathing"}
+        </button>
+        <p className="label text-graphite">Rounds completed: {rounds}</p>
+      </div>
     </div>
   );
 }

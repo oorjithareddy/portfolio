@@ -8,7 +8,7 @@ export const siteUrl = (() => {
 
 export const nav = [
   { href: "/", label: "Index", note: "Home" },
-  { href: "/work", label: "Work", note: "Twelve projects" },
+  { href: "/work", label: "Work", note: "All projects" },
   { href: "/about", label: "About", note: "Background" },
   { href: "/experience", label: "Experience", note: "Roles & leadership" },
   { href: "/research", label: "Research", note: "Publications" },

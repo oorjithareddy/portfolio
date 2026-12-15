@@ -40,7 +40,7 @@ export const capabilities: {
     layer: "05",
     label: "Interface",
     tools: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Canvas API", "Vite"],
-    evidence: ["codeatlas", "collaborative-canvas", "wonderfoundry"],
+    evidence: ["codeatlas", "collaborative-canvas", "wonderfoundry", "manan"],
   },
   {
     layer: "04",
@@ -58,7 +58,7 @@ export const capabilities: {
     layer: "02",
     label: "AI & machine learning",
     tools: ["scikit-learn", "TensorFlow", "YOLOv8", "OpenCV", "FAISS", "LangChain"],
-    evidence: ["enterprise-knowledge-assistant", "fod-detection", "smart-diet-curation", "material-recognition-glove"],
+    evidence: ["enterprise-knowledge-assistant", "manan", "fod-detection", "smart-diet-curation", "material-recognition-glove"],
   },
   {
     layer: "01",

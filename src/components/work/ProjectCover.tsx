@@ -128,6 +128,13 @@ export default function ProjectCover({ project, className = "", tone }: { projec
       );
       break;
     }
+    case "calm": {
+      for (let k = 6; k >= 1; k--) els.push(<circle key={k} cx={200} cy={140} r={k * 19} fill={k === 2 ? pal.ac : "none"} stroke={pal.fg} strokeWidth={0.8} opacity={k === 2 ? 0.9 : 0.25 + k * 0.08} />);
+      let d = "";
+      for (let x = 30; x <= 370; x += 5) d += `${x === 30 ? "M" : "L"}${x} ${(258 - Math.sin(x / 34) * 9 - Math.sin(x / 11) * 3).toFixed(1)} `;
+      els.push(<path key="mood" d={d} stroke={pal.fg} strokeWidth={1.4} fill="none" />);
+      break;
+    }
     case "studio": {
       els.push(<rect key="s" x={90} y={40} width={150} height={210} fill={pal.fg} opacity={0.08} stroke={pal.fg} strokeWidth={0.8} transform="rotate(-6 165 145)" />);
       els.push(<rect key="m" x={140} y={45} width={150} height={210} fill={pal.bg} stroke={pal.fg} strokeWidth={0.8} />);

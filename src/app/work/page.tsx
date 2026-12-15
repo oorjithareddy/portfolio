@@ -5,7 +5,7 @@ import { projects } from "@/content/projects";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Twelve projects across full-stack software, AI and data, embedded systems, research and products in development.",
+  description: `${projects.length} projects across full-stack software, AI and data, embedded systems, research and products in development.`,
   alternates: { canonical: "/work" },
 };
 

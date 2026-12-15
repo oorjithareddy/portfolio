@@ -4,6 +4,7 @@ Rule: nothing is stated that is not in a repo, a README, source code, the public
 
 | Project | Source | Notes |
 | --- | --- | --- |
+| Manan | `manan` code + README, live at manan-sepia.vercel.app | Prototype. Replaces the resume's "Mental Wellness Website" extracurricular entry. Breathing demo copies the app's 4-2-6 timings. |
 | Vensora | brief, profile README | Private. No stack, dates or metrics published. "Not commercially launched." |
 | Wonderfoundry | brief, profile README | Private. In development. |
 | CodeAtlas | `codeatlas` code + README | Wexa AI CognoDB take-home assignment |

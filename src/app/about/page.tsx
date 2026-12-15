@@ -14,7 +14,7 @@ const journey = [
   { k: "Hardware", t: "Electronics and computers engineering keeps my work close to the hardware: an irrigation robot, an ESP32 camera pipeline and real-time schedulers on a Cortex-M4.", slugs: ["smart-soil-irrigation", "warehouse-robot-scheduler"] },
   { k: "Data", t: "Computer vision for runway debris, crime-aware route scoring and a published diet recommender, where the data and its constraints mattered more than the model.", slugs: ["fod-detection", "safenav", "smart-diet-curation"] },
   { k: "Systems", t: "Database-driven applications, a real-time collaborative canvas, a graph-based code explorer and a retrieval system that answers from documents and SQL.", slugs: ["water-supply-management", "collaborative-canvas", "codeatlas", "enterprise-knowledge-assistant"] },
-  { k: "Products, now", t: "Building Vensora as founding engineer and developing Wonderfoundry: software for real users, where reliability, security and product judgement come first.", slugs: ["vensora", "wonderfoundry"] },
+  { k: "Products, now", t: "Building Vensora as founding engineer, and developing Wonderfoundry and Manan: software for real users, where reliability, safety, privacy and product judgement come first.", slugs: ["vensora", "wonderfoundry", "manan"] },
 ];
 
 export default function About() {

@@ -13,6 +13,8 @@ import { Plate } from "@/components/ui/Reveal";
  * featured work. On narrow screens or with reduced motion it becomes a
  * normal vertical sequence (CSS handles layout; GSAP only adds the pin).
  */
+const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+
 export default function SelectedWork() {
   const featured = projects.filter((p) => p.featured);
   const wrap = useRef<HTMLElement>(null);
@@ -61,13 +63,13 @@ export default function SelectedWork() {
         <div className="max-w-md shrink-0 min-[900px]:w-[30vw]">
           <Plate n="II">Selected work</Plate>
           <h2 id="sw-title" className="display mt-6 text-[clamp(3rem,7vw,7rem)]">
-            Eight <span className="display-italic text-burgundy">exhibits</span>
+            {words[featured.length] ?? featured.length} <span className="display-italic text-burgundy">exhibits</span>
           </h2>
           <p className="mt-6 max-w-sm text-graphite">
             Products in development, research and engineering prototypes. Each one opens into a full case study.
           </p>
           <TransitionLink href="/work" label="Work" className="label link-u mt-8 inline-block text-burgundy">
-            All twelve projects →
+            All {projects.length} projects →
           </TransitionLink>
         </div>
 

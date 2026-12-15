@@ -19,6 +19,7 @@ const map: Record<DemoKind, React.ComponentType> = {
   "billing-flow": pick("BillingFlowDemo"),
   "safety-score": pick("SafetyScoreDemo"),
   "irrigation-loop": pick("IrrigationLoopDemo"),
+  breathing: pick("BreathingDemo"),
 };
 
 export default function Demo({ kind }: { kind: DemoKind }) {

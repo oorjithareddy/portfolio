@@ -35,7 +35,8 @@ export type DemoKind =
   | "billing-flow"
   | "studio-layers"
   | "safety-score"
-  | "irrigation-loop";
+  | "irrigation-loop"
+  | "breathing";
 
 export type Project = {
   slug: string;
@@ -48,7 +49,7 @@ export type Project = {
   categories: Category[];
   featured?: boolean;
   /** Visual motif used for the cover artwork. */
-  motif: "graph" | "strokes" | "layers" | "wave" | "grid" | "radar" | "rings" | "blocks" | "route" | "leaf" | "studio" | "signal";
+  motif: "graph" | "strokes" | "layers" | "wave" | "grid" | "radar" | "rings" | "blocks" | "route" | "leaf" | "studio" | "signal" | "calm";
   summary: string;
   problem: string;
   motivation?: string;
@@ -189,8 +190,92 @@ export const projects: Project[] = [
     visibility: "private",
   },
   {
-    slug: "codeatlas",
+    slug: "manan",
     index: "03",
+    title: "Manan",
+    kicker: "Private, AI-guided self-care companion",
+    period: "2026",
+    status: "Prototype",
+    categories: ["Full-stack", "AI & Data", "Product"],
+    featured: true,
+    motif: "calm",
+    summary:
+      "Manan (मनन, \u2018reflection\u2019) is a self-care web app built for India. It has mood check-ins, calming tools, 7-day self-guided programs, a private journal and an AI companion. There are no accounts and no human counsellors in the app, and personal data stays on the user\u2019s device.",
+    problem:
+      "Someone who wants a quiet moment to reflect often has to sign up, hand over personal data, or talk to a person before they can start. A general-purpose chatbot is not designed to notice a crisis or to keep what people share private.",
+    motivation:
+      "It began as a mental-wellness website idea and grew into a privacy-first prototype that is still being developed.",
+    solution:
+      "A Next.js app where everything personal (mood history, journal, program progress) is kept in the browser\u2019s localStorage and can be wiped in one tap. The AI companion runs through a server route that checks every message for crisis language before the model sees it, and routes those messages to helplines instead.",
+    contributions: [
+      "Designed and built the full app: home, Talk, Mood, Calm tools, Programs, Journal, Settings",
+      "Server-side safety layer: English, Hindi (Devanagari) and Hinglish crisis patterns checked before and after the model",
+      "Provider-agnostic AI layer (Gemini, OpenAI or Anthropic) using plain fetch, with model fallback",
+      "Rate limiting on Upstash Redis with salted, hashed IPs and a global daily cap",
+      "Bilingual interface (English and हिन्दी), privacy policy, terms and an 18+ first-visit notice",
+    ],
+    stack: [
+      { group: "App", items: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS 4"] },
+      { group: "AI", items: ["Gemini (default)", "OpenAI", "Anthropic", "Plain fetch, no SDKs"] },
+      { group: "Platform", items: ["Vercel", "Upstash Redis", "localStorage"] },
+      { group: "Testing", items: ["node:test"] },
+    ],
+    architecture: {
+      title: "One message, safely",
+      caption: "Flow of src/app/api/chat/route.ts in the repository.",
+      steps: [
+        { label: "Trim", detail: "Only the last 20 messages, each capped at 2,000 characters, are kept." },
+        { label: "Safety check", detail: "Crisis language is detected on the server first. The model never sees a crisis message." },
+        { label: "Rate limit", detail: "Per-minute, per-day and global limits, keyed by a salted hash of the IP." },
+        { label: "Companion", detail: "The Listen, Reframe or Calm prompt goes to the configured model." },
+        { label: "Check reply", detail: "The model can flag risk itself, and its reply is checked again." },
+        { label: "Respond", detail: "Either the reply, or the reply with a tap-to-call helpline card." },
+      ],
+    },
+    features: [
+      "AI companion with Listen, Reframe (CBT-style) and Calm modes",
+      "Helpline card (Tele-MANAS 14416, emergency 112) triggered by crisis language",
+      "One-tap mood check-in with a 14-day chart",
+      "Paced breathing and 5-4-3-2-1 grounding, which work without AI",
+      "7-day programs: exam stress, work burnout, sleep, overthinking",
+      "Private journal and one-tap \u2018delete all my data\u2019",
+    ],
+    challenges: [
+      {
+        challenge: "Making sure a person in crisis is never left alone with a language model.",
+        response:
+          "Detection runs on the server before the model and again on its output, and is deliberately over-inclusive. Crisis replies are never rate-limited.",
+      },
+      {
+        challenge: "Detecting crisis language in Hindi as well as English.",
+        response: "Separate pattern sets for English, Hinglish and Devanagari. Devanagari patterns avoid \\b word boundaries, which don\u2019t work for that script.",
+      },
+      {
+        challenge: "Keeping a free AI quota safe on a public site, without storing who people are.",
+        response: "Upstash-backed limits that survive across server instances, with IPs salted and hashed before storage and a global daily cap.",
+      },
+    ],
+    results: [],
+    limitations: [
+      "Prototype, still in development. It is a self-care tool, not therapy, diagnosis or emergency support.",
+      "Crisis patterns and program content have not yet been clinically reviewed.",
+      "English and Hindi only.",
+    ],
+    future: ["More Indian languages", "Voice input and output", "Offline support", "Optional encrypted sync across devices"],
+    demo: {
+      kind: "breathing",
+      title: "Paced breathing, the way Manan does it",
+      note: "A copy of the app\u2019s 4-2-6 breathing pacer. It runs entirely in your browser.",
+    },
+    links: [
+      { label: "Live prototype", href: "https://manan-sepia.vercel.app/" },
+      { label: "GitHub", href: `${GH}/manan` },
+    ],
+    visibility: "public",
+  },
+  {
+    slug: "codeatlas",
+    index: "04",
     title: "CodeAtlas",
     kicker: "Software architecture explorer",
     period: "2026",
@@ -262,7 +347,7 @@ export const projects: Project[] = [
   },
   {
     slug: "collaborative-canvas",
-    index: "04",
+    index: "05",
     title: "Collaborative Canvas",
     kicker: "Real-time shared drawing",
     period: "2025",
@@ -325,7 +410,7 @@ export const projects: Project[] = [
   },
   {
     slug: "enterprise-knowledge-assistant",
-    index: "05",
+    index: "06",
     title: "Enterprise Knowledge Assistant",
     kicker: "Documents + database question answering",
     period: "2026",
@@ -389,7 +474,7 @@ export const projects: Project[] = [
   },
   {
     slug: "warehouse-robot-scheduler",
-    index: "06",
+    index: "07",
     title: "Warehouse Robot Controller",
     kicker: "EDF vs RMS on STM32",
     status: "Academic project",
@@ -449,7 +534,7 @@ export const projects: Project[] = [
   },
   {
     slug: "material-recognition-glove",
-    index: "07",
+    index: "08",
     title: "Material Recognition Glove",
     kicker: "Multimodal wearable sensing",
     status: "Research prototype",
@@ -498,7 +583,7 @@ export const projects: Project[] = [
   },
   {
     slug: "smart-diet-curation",
-    index: "08",
+    index: "09",
     title: "Smart Diet Curation",
     kicker: "Personalised nutrition · published research",
     period: "Published 2025",
@@ -561,7 +646,7 @@ export const projects: Project[] = [
   },
   {
     slug: "fod-detection",
-    index: "09",
+    index: "10",
     title: "FOD Detection",
     kicker: "Runway debris detection",
     status: "Academic project",
@@ -607,7 +692,7 @@ export const projects: Project[] = [
   },
   {
     slug: "water-supply-management",
-    index: "10",
+    index: "11",
     title: "Water Supply Management",
     kicker: "Database-driven municipal operations",
     period: "Feb — May 2025",
@@ -655,7 +740,7 @@ export const projects: Project[] = [
   },
   {
     slug: "safenav",
-    index: "11",
+    index: "12",
     title: "SafeNav",
     kicker: "Safety-first route scoring",
     status: "Academic project",
@@ -695,7 +780,7 @@ export const projects: Project[] = [
   },
   {
     slug: "smart-soil-irrigation",
-    index: "12",
+    index: "13",
     title: "Smart Soil Irrigation",
     kicker: "Bluetooth irrigation robot",
     status: "Academic project",
