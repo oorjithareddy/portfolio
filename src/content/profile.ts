@@ -75,6 +75,7 @@ export const experience: {
   kind: "Work" | "Leadership" | "Engagement";
   points: string[];
   link?: { label: string; href: string };
+  external?: { label: string; href: string };
 }[] = [
   {
     role: "Founding Engineer",
@@ -85,6 +86,7 @@ export const experience: {
       "Responsible for secure account workflows, workspace and data management, and product reliability.",
     ],
     link: { label: "Case study", href: "/work/vensora" },
+    external: { label: "Live demo · pre-beta", href: "https://signal-scout-ai.pages.dev" },
   },
   {
     role: "Take-home engineering assignment",

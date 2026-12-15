@@ -17,6 +17,7 @@ export type Category =
 
 export type Status =
   | "In development"
+  | "In development · Pre-beta"
   | "Prototype"
   | "Academic project"
   | "Published research"
@@ -74,7 +75,7 @@ export const projects: Project[] = [
     index: "01",
     title: "Vensora",
     kicker: "Competitor intelligence platform",
-    status: "In development",
+    status: "In development · Pre-beta",
     categories: ["Product", "Full-stack", "Software"],
     featured: true,
     motif: "radar",
@@ -123,8 +124,8 @@ export const projects: Project[] = [
     ],
     results: [],
     limitations: [
-      "Not commercially launched. The product is still being built and tested.",
-      "The source code is private, so this page describes the product model rather than its implementation.",
+      "Pre-beta: not commercially launched. Remaining release checks are still in progress.",
+      "The source code is private, so this page describes the product model rather than its implementation. The demo runs on the original SignalScout AI address.",
     ],
     future: ["User testing with small businesses", "Monitoring workflows built on the evidence model"],
     demo: {
@@ -132,7 +133,7 @@ export const projects: Project[] = [
       title: "From source to briefing",
       note: "Interactive illustration of the product model. It is not a screenshot of the application.",
     },
-    links: [],
+    links: [{ label: "Live demo · pre-beta", href: "https://signal-scout-ai.pages.dev" }],
     visibility: "private",
   },
   {
@@ -184,7 +185,7 @@ export const projects: Project[] = [
       title: "Template + personalisation",
       note: "Interactive illustration of the studio concept. It is not the real studio.",
     },
-    links: [],
+    links: [{ label: "Live demo · in development", href: "https://wonderfoundry-git-feat-enchanted-pape-a95823-oorjithas-projects.vercel.app/app" }],
     visibility: "private",
   },
   {

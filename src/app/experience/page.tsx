@@ -37,6 +37,11 @@ export default function Experience() {
                   {e.link.label} →
                 </TransitionLink>
               )}
+              {e.external && (
+                <a href={e.external.href} target="_blank" rel="noreferrer" className="label link-u ml-6 mt-5 inline-block">
+                  {e.external.label} ↗
+                </a>
+              )}
             </div>
           </Reveal>
         ))}

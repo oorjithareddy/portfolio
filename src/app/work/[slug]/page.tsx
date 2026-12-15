@@ -218,7 +218,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             )}
             <div>
               <dt className="label text-graphite">Source</dt>
-              <dd className="mt-1">{p.visibility === "private" ? "Private. Case study only." : "Public on GitHub"}</dd>
+              <dd className="mt-1">{p.visibility === "private" ? (p.links.length ? "Private repository · live demo available" : "Private. Case study only.") : "Public on GitHub"}</dd>
             </div>
           </dl>
           {p.links.length > 0 && (
