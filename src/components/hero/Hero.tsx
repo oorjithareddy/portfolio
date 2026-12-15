@@ -122,13 +122,6 @@ export default function Hero() {
     };
   }, []);
 
-  // ── Stage caption swap ──
-  const caption = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!caption.current) return;
-    gsap.fromTo(caption.current.querySelectorAll(".cap"), { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 });
-  }, [stage]);
-
   const jumpTo = (i: number) => {
     if (reduced || !section.current) {
       scene.current?.setStage(i);
@@ -169,29 +162,6 @@ export default function Hero() {
           </p>
         </div>
 
-        {/* Stage index — doubles as a control */}
-        <div className="absolute left-[var(--gutter)] top-[24%] z-10 hidden md:block" ref={caption}>
-          <ol className="h-fade mb-6 flex flex-col gap-1.5" aria-label="Forms">
-            {stages.map((s, i) => (
-              <li key={s.key}>
-                <button
-                  type="button"
-                  onClick={() => jumpTo(i)}
-                  aria-current={stage === i ? "step" : undefined}
-                  className={`label flex items-center gap-3 py-0.5 transition-colors ${stage === i ? "text-sand" : "text-ivory/45 hover:text-ivory"}`}
-                >
-                  <span className={`block h-px transition-all duration-700 ${stage === i ? "w-10 bg-sand" : "w-4 bg-current"}`} />
-                  {String(i + 1).padStart(2, "0")} {s.label}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="max-w-[17rem] overflow-hidden" aria-live="polite">
-            <p className="cap display-italic text-2xl">{stages[stage].label}</p>
-            <p className="cap mt-2 text-sm leading-relaxed text-ivory/70">{stages[stage].line}</p>
-          </div>
-        </div>
-
         {/* Name */}
         <div className="absolute inset-x-0 bottom-0 px-[var(--gutter)] pb-[7vh]">
           <h1 className="relative">
@@ -213,12 +183,27 @@ export default function Hero() {
           </h1>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-ivory/15 pt-6">
             <p className="max-w-md text-[1.05rem] leading-relaxed text-ivory/80">{profile.headline}</p>
-            <p className="h-fade label flex items-center gap-3 text-ivory/60">
-              <span className="relative block h-8 w-px overflow-hidden bg-ivory/20" aria-hidden="true">
+            <div className="h-fade flex items-center gap-5">
+              <ol className="hidden items-center gap-5 md:flex" aria-label="Forms">
+                {stages.map((s, i) => (
+                  <li key={s.key}>
+                    <button
+                      type="button"
+                      onClick={() => jumpTo(i)}
+                      aria-current={stage === i ? "step" : undefined}
+                      className={`label flex items-center gap-2 py-1 transition-colors ${stage === i ? "text-sand" : "text-ivory/45 hover:text-ivory"}`}
+                    >
+                      <span className={`block h-px transition-all duration-700 ${stage === i ? "w-6 bg-sand" : "w-2 bg-current"}`} aria-hidden="true" />
+                      {String(i + 1).padStart(2, "0")} {s.label}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <span className="relative block h-8 w-px overflow-hidden bg-ivory/20 md:hidden" aria-hidden="true">
                 <span className="absolute inset-x-0 top-0 h-1/2 animate-[scrollcue_1.8s_ease-in-out_infinite] bg-sand" />
               </span>
-              {reduced ? "Choose a form above" : "Scroll — four forms, one material"}
-            </p>
+              <span className="label text-ivory/60 md:hidden">Scroll — four forms</span>
+            </div>
           </div>
         </div>
       </div>
