@@ -19,24 +19,31 @@ function rng(seed: number) {
 export function panes(count: number) {
   const r = rng(11);
   const out = new Float32Array(count * 3);
-  const layers = 5;
+  const layers = 4;
+  const W = 2.1, H = 1.36;
   for (let i = 0; i < count; i++) {
     const l = i % layers;
-    const edge = r() < 0.38;
-    let x = (r() - 0.5) * 2.2;
-    let y = (r() - 0.5) * 1.45;
-    if (edge) {
-      // concentrate on the frame of each pane
-      if (r() < 0.5) x = r() < 0.5 ? -1.1 : 1.1;
-      else y = r() < 0.5 ? -0.725 : 0.725;
-    } else if (r() < 0.35) {
-      // "content" lines inside a pane
-      y = Math.round(y * 6) / 6 + (r() - 0.5) * 0.01;
-      x = x * (0.4 + 0.6 * ((Math.abs(Math.sin(y * 17)) + 0.2) % 1));
+    let x: number, y: number;
+    const k = r();
+    if (k < 0.62) {
+      // pane frame
+      const t = r();
+      if (r() < 0.6) { x = (t - 0.5) * W; y = r() < 0.5 ? -H / 2 : H / 2; }
+      else { y = (t - 0.5) * H; x = r() < 0.5 ? -W / 2 : W / 2; }
+    } else if (k < 0.92) {
+      // a few evenly spaced "content" rules, varying length per pane
+      const row = Math.floor(r() * 5);
+      const len = [0.75, 0.55, 0.65, 0.4, 0.5][(row + l) % 5];
+      y = H / 2 - 0.28 - row * 0.2;
+      x = -W / 2 + 0.18 + r() * (W - 0.36) * len;
+    } else {
+      // title block in the top-left of each pane
+      x = -W / 2 + 0.18 + r() * 0.5;
+      y = H / 2 - 0.1 - r() * 0.06;
     }
-    const z = (l - (layers - 1) / 2) * 0.42;
-    out[i * 3] = x + (l - 2) * 0.18;
-    out[i * 3 + 1] = y + (l - 2) * 0.12;
+    const z = (l - (layers - 1) / 2) * 0.5;
+    out[i * 3] = x + (l - 1.5) * 0.2 + (r() - 0.5) * 0.006;
+    out[i * 3 + 1] = y + (l - 1.5) * 0.14 + (r() - 0.5) * 0.006;
     out[i * 3 + 2] = z;
   }
   return out;

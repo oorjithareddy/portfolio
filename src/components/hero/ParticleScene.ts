@@ -60,7 +60,7 @@ const vertex = /* glsl */ `
 
     vLight = lens;
     vHue = aRand.z;
-    vAlpha = 0.55 + 0.45 * smoothstep(-1.5, 1.2, pos.z);
+    vAlpha = 0.35 + 0.5 * smoothstep(-1.5, 1.2, pos.z);
   }
 `;
 
@@ -135,7 +135,7 @@ export class ParticleScene {
         uStage: { value: 0 },
         uPointer: { value: new THREE.Vector3(9, 9, 0) },
         uPointerOn: { value: 0 },
-        uSize: { value: n > 15000 ? 13 : 17 },
+        uSize: { value: n > 12000 ? 10 : 12 },
         uPixelRatio: { value: opts.pixelRatio },
         uIvory: { value: new THREE.Color("#f2efe6") },
         uSand: { value: new THREE.Color("#c3a47a") },
@@ -153,9 +153,13 @@ export class ParticleScene {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // keep the object a sensible size on portrait screens
-    this.camera.position.z = w / h < 0.8 ? 8.6 : 6.2;
+    // Desktop: object lives in the right half, clear of the name.
+    // Portrait: object sits in the upper half, name below it.
+    const portrait = w / h < 0.9;
+    this.camera.position.z = portrait ? 9.5 : 7.2;
     this.camera.updateProjectionMatrix();
-    this.points.position.x = w / h > 1.2 ? 0.9 : 0;
+    this.points.position.set(portrait ? 0 : 1.75, portrait ? 0.55 : 0.25, 0);
+    this.points.scale.setScalar(portrait ? 0.78 : 0.9);
     this.renderOnce();
   }
 

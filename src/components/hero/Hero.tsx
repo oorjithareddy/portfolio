@@ -43,7 +43,7 @@ export default function Hero() {
     idle(() => import("./ParticleScene").then(({ ParticleScene }) => {
       if (disposed || !canvas.current) return;
       const pr = Math.min(window.devicePixelRatio, t === "high" ? 1.75 : 1.25);
-      const s = new ParticleScene(canvas.current, { count: t === "high" ? 26000 : 11000, pixelRatio: pr, still: reduce });
+      const s = new ParticleScene(canvas.current, { count: t === "high" ? 16000 : 8000, pixelRatio: pr, still: reduce });
       s.onSlow = () => s.setPixelRatio(1);
       scene.current = s;
       ro = new ResizeObserver(() => s.resize());
@@ -153,7 +153,7 @@ export default function Hero() {
       className={`on-dark relative bg-ink text-ivory ${reduced ? "h-[100svh]" : "h-[340vh]"}`}
     >
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="drafting-dark absolute inset-0" aria-hidden="true" />
+        <div className="drafting-dark absolute inset-0 opacity-50" aria-hidden="true" />
         {tier !== "none" && tier !== "pending" && (
           <canvas ref={canvas} className="absolute inset-0 h-full w-full opacity-0" aria-hidden="true" />
         )}
@@ -193,25 +193,25 @@ export default function Hero() {
         </div>
 
         {/* Name */}
-        <div className="absolute inset-x-0 bottom-0 px-[var(--gutter)] pb-[6vh]">
+        <div className="absolute inset-x-0 bottom-0 px-[var(--gutter)] pb-[7vh]">
           <h1 className="relative">
             <span className="sr-only">{profile.name}, engineer</span>
             <span aria-hidden="true" className="line-mask">
-              <span className="display-italic block text-[clamp(4.2rem,min(15.5vw,23vh),16rem)] leading-[0.86]">
+              <span className="display-italic block text-[clamp(3.6rem,min(11vw,19vh),12rem)] leading-[0.9]">
                 {first.split("").map((c, i) => (
                   <span key={i} className="h-char inline-block">{c}</span>
                 ))}
               </span>
             </span>
             <span aria-hidden="true" className="line-mask">
-              <span className="display block pl-[8vw] text-[clamp(2.6rem,min(9.6vw,14vh),10rem)] leading-[0.9] text-ivory/90">
+              <span className="display block text-[clamp(2.2rem,min(6.4vw,11vh),7rem)] leading-[1] text-ivory/85">
                 {last.split("").map((c, i) => (
                   <span key={i} className="h-char inline-block">{c}</span>
                 ))}
               </span>
             </span>
           </h1>
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-ivory/15 pt-6">
             <p className="max-w-md text-[1.05rem] leading-relaxed text-ivory/80">{profile.headline}</p>
             <p className="h-fade label flex items-center gap-3 text-ivory/60">
               <span className="relative block h-8 w-px overflow-hidden bg-ivory/20" aria-hidden="true">
