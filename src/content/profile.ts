@@ -6,7 +6,7 @@ export const profile = {
   email: "oorjitha2004@gmail.com",
   links: {
     github: "https://github.com/oorjithareddy",
-    linkedin: "https://linkedin.com/in/oorjitha-bhimavarapu",
+    linkedin: "https://www.linkedin.com/in/oorjitha-bhimavarapu-2a58b3257/",
   },
   headline: "Engineer working across software, data and embedded systems.",
   intro:

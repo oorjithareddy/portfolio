@@ -82,7 +82,7 @@ export default function ContactStage() {
         <div>
           <p className="label text-ivory/50">LinkedIn</p>
           <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="link-u mt-3 inline-block text-[clamp(1.2rem,2vw,1.6rem)]">
-            oorjitha-bhimavarapu ↗
+            in/oorjitha-bhimavarapu ↗
           </a>
         </div>
         <div>
