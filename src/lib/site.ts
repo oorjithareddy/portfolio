@@ -14,6 +14,7 @@ export const nav: { href: string; label: string; note: string; icon: IconName; f
   { href: "/about", label: "About", note: "Who I am", icon: "card", file: "about.me" },
   { href: "/experience", label: "Experience", note: "Roles & leadership", icon: "case", file: "experience.log" },
   { href: "/research", label: "Research", note: "Publications", icon: "flask", file: "research.pdf" },
+  { href: "/blog", label: "Blog", note: "Weekly log", icon: "notebook", file: "weekly.log" },
   { href: "/resume", label: "Resume", note: "By role", icon: "doc", file: "resumes/" },
   { href: "/contact", label: "Contact", note: "Say hello", icon: "mail", file: "contact.msg" },
 ];

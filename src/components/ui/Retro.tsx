@@ -1,41 +1,7 @@
 import type { ReactNode } from "react";
 import PixelIcon, { type IconName } from "./PixelIcon";
 
-/** A retro OS window: title bar with pixel icon + three buttons, hard ink border. */
-export function RetroWindow({
-  title,
-  icon,
-  tone = "#fffaf0",
-  bar = "#b9a6f2",
-  children,
-  className = "",
-  bodyClassName = "",
-  as: Tag = "div",
-}: {
-  title: string;
-  icon?: IconName;
-  tone?: string;
-  bar?: string;
-  children: ReactNode;
-  className?: string;
-  bodyClassName?: string;
-  as?: "div" | "section" | "article" | "aside" | "figure";
-}) {
-  return (
-    <Tag className={`hard flex flex-col ${className}`} style={{ background: tone }}>
-      <div className="flex items-center gap-2 border-b-2 border-ink px-2.5 py-1.5" style={{ background: bar }}>
-        {icon && <PixelIcon name={icon} size={16} />}
-        <span className="pixel truncate">{title}</span>
-        <span className="ml-auto flex gap-1.5" aria-hidden="true">
-          <span className="h-3 w-3 border-[1.5px] border-ink bg-marigold" />
-          <span className="h-3 w-3 border-[1.5px] border-ink bg-[#7fb8a4]" />
-          <span className="h-3 w-3 border-[1.5px] border-ink bg-tomato" />
-        </span>
-      </div>
-      <div className={`min-w-0 flex-1 ${bodyClassName}`}>{children}</div>
-    </Tag>
-  );
-}
+export { RetroWindow } from "./RetroWindow";
 
 /** A CSS toy brick with studs. `w` is the stud count. */
 export function Brick({
@@ -69,7 +35,7 @@ export function Brick({
 /** Small "sticky note" / tag in pixel type. */
 export function Tag({ children, color = "#f2a93b", className = "" }: { children: ReactNode; color?: string; className?: string }) {
   return (
-    <span className={`pixel hard-sm inline-flex items-center gap-1.5 px-2 py-1 ${className}`} style={{ background: color }}>
+    <span className={`pixel hard-sm inline-flex items-center gap-1.5 px-2 py-1 text-ink ${className}`} style={{ background: color }}>
       {children}
     </span>
   );

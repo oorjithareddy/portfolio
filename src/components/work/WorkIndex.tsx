@@ -146,7 +146,7 @@ export default function WorkIndex() {
                 </div>
               ))}
               <div ref={front} className="absolute inset-x-0 top-0" style={{ transform: "translateZ(40px)" }}>
-                <RetroWindow title={idOf(active).file} icon={idOf(active).icon} bar={idOf(active).bar}>
+                <RetroWindow title={idOf(active).file} icon={idOf(active).icon} bar={idOf(active).bar} controls={false}>
                   <div className="aspect-[4/3] overflow-hidden">
                     <ProjectCover project={byslug(active)} />
                   </div>

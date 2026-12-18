@@ -6,9 +6,11 @@ import TransitionLink from "@/components/transition/TransitionLink";
 import PixelIcon from "@/components/ui/PixelIcon";
 import { Clip, RetroWindow, Sparkle, Tag } from "@/components/ui/Retro";
 import { profile, publications } from "@/content/profile";
+import { getPosts } from "@/lib/blog";
 
 export default function Home() {
   const pub = publications[0];
+  const latest = getPosts()[0];
   return (
     <>
       <Hero />
@@ -48,7 +50,7 @@ export default function Home() {
                 <dl className="space-y-2 text-sm">
                   <div><dt className="pixel text-[10px]">name</dt><dd className="font-semibold leading-tight">{profile.name}</dd></div>
                   <div><dt className="pixel text-[10px]">role</dt><dd>Founding Engineer, Vensora</dd></div>
-                  <div><dt className="pixel text-[10px]">degree</dt><dd>B.Tech ECE, Amrita</dd></div>
+                  <div><dt className="pixel text-[10px]">degree</dt><dd>B.Tech EAC, Amrita</dd></div>
                 </dl>
               </div>
               <p className="mt-4 border-t-2 border-dashed border-ink/40 pt-3 text-sm">
@@ -64,6 +66,25 @@ export default function Home() {
       </section>
 
       <ProjectWindows />
+
+      {latest && (
+        <section aria-labelledby="log-title" className="border-y-2 border-ink bg-sky px-[var(--gutter)] py-[10vh]">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[1fr_1.4fr]">
+            <div>
+              <Tag color="#fffaf0"><PixelIcon name="notebook" size={14} /> weekly.log</Tag>
+              <h2 id="log-title" className="display mt-5 text-[clamp(2.4rem,5vw,4.6rem)]">What I&rsquo;m up to this week</h2>
+              <p className="mt-4 max-w-sm">A detailed engineering log every week: what I built, what shipped, what I learned and what&rsquo;s next.</p>
+            </div>
+            <TransitionLink href={`/blog/${latest.slug}`} label={latest.week} className="sheet group relative block -rotate-1 p-7 transition-transform duration-300 hover:rotate-0">
+              <span className="tape -top-3 left-10 rotate-[-5deg]" aria-hidden="true" />
+              <p className="pixel text-burgundy">{latest.week} · {latest.weekRange}{latest.draft ? " · draft" : ""}</p>
+              <h3 className="display mt-2 text-[clamp(1.6rem,2.6vw,2.4rem)] leading-[1.02] group-hover:text-teal">{latest.title}</h3>
+              <p className="mt-3 text-graphite">{latest.summary}</p>
+              <p className="pixel mt-5 flex items-center gap-1.5">read the log <PixelIcon name="arrow" size={12} /></p>
+            </TransitionLink>
+          </div>
+        </section>
+      )}
 
       <Toolkit />
 

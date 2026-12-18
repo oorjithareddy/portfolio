@@ -118,7 +118,7 @@ export default function Menu() {
             onClick={(e) => e.target === e.currentTarget && close()}
           >
             <div ref={win} className="mx-[var(--gutter)]">
-              <RetroWindow title="C:\OORJITHA\PROGRAMS" icon="folder" bar="#b9a6f2">
+              <RetroWindow title="C:\OORJITHA\PROGRAMS" icon="folder" bar="#b9a6f2" onClose={close}>
                 <nav aria-label="Main">
                   <ul className="grid grid-cols-3 gap-x-2 gap-y-5 p-5 sm:grid-cols-4">
                     {nav.map((n) => {

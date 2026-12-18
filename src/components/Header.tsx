@@ -35,12 +35,13 @@ export default function Header() {
                 href={n.href}
                 label={n.label}
                 aria-current={on ? "page" : undefined}
-                className={`group relative -mb-[2px] flex items-center gap-2 border-2 border-b-0 border-ink px-3.5 pb-2.5 pt-2 transition-[transform,background-color] duration-200 ${
+                title={n.label}
+                className={`group relative -mb-[2px] flex items-center gap-2 border-2 border-b-0 border-ink px-3 pb-2.5 pt-2 xl:px-3.5 transition-[transform,background-color] duration-200 ${
                   on ? "translate-y-0 bg-marigold" : "translate-y-1.5 bg-[#fffaf0] hover:translate-y-0 hover:bg-manila"
                 }`}
               >
                 <PixelIcon name={n.icon} size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5" />
-                <span className="text-sm font-medium">{n.label}</span>
+                <span className="sr-only text-sm font-medium xl:not-sr-only">{n.label}</span>
                 {on && <span className="absolute inset-x-0 -bottom-[2px] h-[2px] bg-marigold" aria-hidden="true" />}
               </TransitionLink>
             );

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const pages = ["/", "/work", "/about", "/experience", "/research", "/resume", "/contact", "/work/codeatlas", "/work/vensora", "/work/warehouse-robot-scheduler", "/work/enterprise-knowledge-assistant"];
+const pages = ["/", "/work", "/about", "/experience", "/research", "/resume", "/contact", "/work/codeatlas", "/work/vensora", "/work/warehouse-robot-scheduler", "/work/enterprise-knowledge-assistant", "/blog", "/blog/2026-12-18-manan-mvp-and-the-workbench"];
 
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => sessionStorage.setItem("intro-seen", "1"));
@@ -68,4 +68,31 @@ test("internal links resolve", async ({ page, request }) => {
     for (const href of await page.$$eval("a[href^='/']", (as) => as.map((a) => a.getAttribute("href")!))) seen.add(href.split("#")[0]);
   }
   for (const href of seen) expect((await request.get(href)).status(), href).toBe(200);
+});
+
+test("window buttons: minimise, maximise, close and reopen", async ({ page }) => {
+  await page.goto("/about");
+  const win = page.getByText("profile.txt").first();
+  await expect(win).toBeVisible();
+  await page.getByRole("button", { name: "Minimise profile.txt" }).click();
+  await expect(page.getByText("B.Tech, Electronics and Computer Engineering (EAC)")).toBeHidden();
+  await page.getByRole("button", { name: "Restore profile.txt" }).click();
+  await expect(page.getByText("B.Tech, Electronics and Computer Engineering (EAC)")).toBeVisible();
+  await page.getByRole("button", { name: "Maximise profile.txt" }).click();
+  await expect(page.getByRole("dialog", { name: "profile.txt" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "profile.txt" })).toBeHidden();
+  await page.getByRole("button", { name: "Close profile.txt" }).click();
+  await page.getByRole("button", { name: "Reopen window profile.txt" }).click();
+  await expect(page.getByText("B.Tech, Electronics and Computer Engineering (EAC)")).toBeVisible();
+});
+
+test("weekly log: index, entry and RSS", async ({ page, request }) => {
+  await page.goto("/blog");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Weekly");
+  await page.goto("/blog/2026-12-18-manan-mvp-and-the-workbench");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Manan");
+  const rss = await request.get("/blog/rss.xml");
+  expect(rss.status()).toBe(200);
+  expect(rss.headers()["content-type"]).toContain("rss");
 });

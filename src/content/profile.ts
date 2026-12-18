@@ -12,7 +12,7 @@ export const profile = {
   intro:
     "I build things end to end: interfaces, backend services and databases, data and machine-learning pipelines, and microcontroller firmware. Most of my work starts with a practical problem and ends with something I can test and measure.",
   education: {
-    degree: "B.Tech, Electronics and Computers Engineering",
+    degree: "B.Tech, Electronics and Computer Engineering (EAC)",
     school: "Amrita Vishwa Vidyapeetham, Bengaluru",
     period: "2022 — 2026",
     grade: "CGPA 8.46 / 10",

@@ -102,6 +102,10 @@ export const ICONS = {
     "............", ".kkk...kkk..", "krrrk.krrrk.", "krwrrkrrrrk.", "krrrrrrrrrk.", "krrrrrrrrrk.",
     ".krrrrrrrk..", "..krrrrrk...", "...krrrk....", "....krk.....", ".....k......", "............",
   ],
+  notebook: [
+    "..kkkkkkkkk.", ".kkrrrrrrrrk", "..krrrrrrrrk", ".kkrkkkkkkrk", "..krkwwwwkrk", ".kkrkkkkkkrk",
+    "..krrrrrrrrk", ".kkrrrrrrrrk", "..krrrrrrrrk", ".kkrrrrrrrrk", "..kkkkkkkkkk", "............",
+  ],
   arrow: [
     "............", "......k.....", "......kk....", "......kyk...", "kkkkkkkyyk..", "kyyyyyyyyyk.",
     "kyyyyyyyyyk.", "kkkkkkkyyk..", "......kyk...", "......kk....", "......k.....", "............",

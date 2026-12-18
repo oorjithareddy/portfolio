@@ -144,7 +144,7 @@ export default function Hero() {
 
           <ul className="h-fade mt-6 flex flex-wrap gap-2" aria-label="At a glance">
             <li className="chip"><PixelIcon name="radar" size={14} /> Founding Engineer · Vensora</li>
-            <li className="chip"><PixelIcon name="flask" size={14} /> B.Tech ECE · Amrita</li>
+            <li className="chip"><PixelIcon name="flask" size={14} /> B.Tech EAC · Amrita</li>
             <li className="chip bg-[#d9eddf]"><span className="h-2 w-2 rounded-full bg-teal" aria-hidden="true" /> Open to engineering roles</li>
           </ul>
 
