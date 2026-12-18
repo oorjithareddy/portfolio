@@ -32,11 +32,15 @@ for (const path of pages) {
 test("unknown route returns 404 page", async ({ page }) => {
   const res = await page.goto("/work/does-not-exist");
   expect(res?.status()).toBe(404);
-  await expect(page.getByText("Exhibit not found")).toBeVisible();
+  await expect(page.getByText("file not found")).toBeVisible();
 });
 
-test("menu opens, traps focus and closes with Escape", async ({ page }) => {
+test("start menu opens and closes with Escape (mobile) / tabs visible (desktop)", async ({ page, isMobile }) => {
   await page.goto("/");
+  if (!isMobile) {
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Work/ })).toBeVisible();
+    return;
+  }
   await page.locator("button[aria-controls=site-menu]").click({ force: true });
   await expect(page.locator("button[aria-controls=site-menu]")).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");

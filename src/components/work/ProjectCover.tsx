@@ -6,10 +6,12 @@ import type { Project } from "@/content/projects";
  */
 
 const palettes = [
-  { bg: "#1c1e1b", fg: "#f2efe6", ac: "#c3a47a" },
-  { bg: "#6b2639", fg: "#f2efe6", ac: "#e3c9a0" },
-  { bg: "#e8e3d5", fg: "#1c1e1b", ac: "#6b2639" },
-  { bg: "#a9b39b", fg: "#1c1e1b", ac: "#6b2639" },
+  { bg: "#21402f", fg: "#f5eedf", ac: "#f2a93b" },
+  { bg: "#e4572e", fg: "#1f1e1a", ac: "#fffaf0" },
+  { bg: "#fffaf0", fg: "#1f1e1a", ac: "#e4572e" },
+  { bg: "#b9a6f2", fg: "#1f1e1a", ac: "#fffaf0" },
+  { bg: "#9cc7e8", fg: "#1f1e1a", ac: "#e4572e" },
+  { bg: "#f2a93b", fg: "#1f1e1a", ac: "#1f6f6e" },
 ];
 
 function rng(seed: number) {
@@ -154,7 +156,8 @@ export default function ProjectCover({ project, className = "", tone }: { projec
       style={{ background: pal.bg }}
     >
       {els}
-      <text x={14} y={H - 14} fill={pal.fg} opacity={0.6} fontFamily="JetBrains Mono, monospace" fontSize={9} letterSpacing={1}>
+      <rect x={10} y={H - 27} width={(`FIG. ${project.index} — ${project.motif.toUpperCase()}`.length * 6.1) + 10} height={17} fill="#fffaf0" stroke="#1f1e1a" strokeWidth={1.5} />
+      <text x={15} y={H - 15} fill="#1f1e1a" fontFamily="JetBrains Mono, monospace" fontSize={9.5} letterSpacing={0.6}>
         FIG. {project.index} — {project.motif.toUpperCase()}
       </text>
     </svg>

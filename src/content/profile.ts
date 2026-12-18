@@ -29,6 +29,17 @@ export const profile = {
   ],
 };
 
+/** Toolkit as listed on the GitHub profile README (the owner's own list). */
+export const toolkit: { area: string; color: string; tools: string[] }[] = [
+  { area: "Programming", color: "#e4572e", tools: ["Python", "JavaScript", "TypeScript", "SQL", "C/C++"] },
+  { area: "Frontend", color: "#f2a93b", tools: ["HTML", "CSS", "React", "Next.js", "Vite", "Tailwind CSS"] },
+  { area: "Backend", color: "#9cc7e8", tools: ["Flask", "Node.js", "Express", "REST APIs", "WebSockets"] },
+  { area: "Data & databases", color: "#7fb8a4", tools: ["Pandas", "NumPy", "MySQL", "SQLite", "PostgreSQL", "Supabase", "CognoDB"] },
+  { area: "AI & ML", color: "#b9a6f2", tools: ["Scikit-learn", "TensorFlow", "OpenCV", "YOLOv8", "LangChain", "FAISS"] },
+  { area: "Engineering tools", color: "#fffaf0", tools: ["Git", "GitHub", "Docker (foundational)", "VS Code"] },
+  { area: "Embedded", color: "#f2a93b", tools: ["ESP32", "STM32", "Arduino"] },
+];
+
 /** Capabilities, each tied to the projects that demonstrate it. No self-ratings. */
 export const capabilities: {
   layer: string;

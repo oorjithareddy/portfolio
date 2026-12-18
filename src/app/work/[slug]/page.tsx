@@ -7,6 +7,9 @@ import Demo from "@/components/demos/Demo";
 import MorphTarget from "@/components/transition/MorphTarget";
 import TransitionLink from "@/components/transition/TransitionLink";
 import { MaskHeading, Reveal } from "@/components/ui/Reveal";
+import { idOf } from "@/content/identity";
+import PixelIcon from "@/components/ui/PixelIcon";
+import { RetroWindow, Tag } from "@/components/ui/Retro";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -27,9 +30,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-6 border-t border-ink/15 py-[9vh] md:grid-cols-[minmax(10rem,1fr)_3fr]" aria-labelledby={`s-${n}`}>
+    <section className="grid gap-6 border-t-2 border-dashed border-ink/25 py-[9vh] md:grid-cols-[minmax(10rem,1fr)_3fr]" aria-labelledby={`s-${n}`}>
       <div>
-        <p className="label text-burgundy">§ {n}</p>
+        <p className="pixel text-burgundy">§ {n}</p>
         <h2 id={`s-${n}`} className="display mt-2 text-[clamp(1.8rem,2.6vw,2.6rem)]">
           {title}
         </h2>
@@ -45,6 +48,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   if (!p) notFound();
   const i = projects.indexOf(p);
   const next = projects[(i + 1) % projects.length];
+  const id = idOf(p.slug);
 
   const sections: { title: string; body: React.ReactNode }[] = [];
   sections.push({
@@ -100,7 +104,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       title: p.demo.title,
       body: (
         <div>
-          <p className="label mb-6 inline-block border border-ink/25 px-2 py-1 text-graphite">Interactive · {p.demo.note}</p>
+          <p className="mb-6"><Tag color="#9cc7e8">▶ interactive</Tag> <span className="ml-2 text-sm text-graphite">{p.demo.note}</span></p>
           <Demo kind={p.demo.kind} />
         </div>
       ),
@@ -108,9 +112,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   sections.push({
     title: "Features",
     body: (
-      <ol className="grid border-l border-t border-ink/15 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="grid border-l-2 border-t-2 border-ink [&>*]:border-ink [&>*]:border-b-2 [&>*]:border-r-2 sm:grid-cols-2 lg:grid-cols-3">
         {p.features.map((f, k) => (
-          <li key={f} className="border-b border-r border-ink/15 p-5">
+          <li key={f} className="border-b border-r border-ink/15 bg-[#fffaf0] p-5">
             <span className="label text-burgundy">{String(k + 1).padStart(2, "0")}</span>
             <p className="mt-3">{f}</p>
           </li>
@@ -135,9 +139,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     sections.push({
       title: "Results",
       body: (
-        <dl className="grid border-l border-t border-ink/15 sm:grid-cols-2">
+        <dl className="grid border-l-2 border-t-2 border-ink [&>*]:border-ink [&>*]:border-b-2 [&>*]:border-r-2 sm:grid-cols-2">
           {p.results.map((r) => (
-            <div key={r.label} className="border-b border-r border-ink/15 p-6">
+            <div key={r.label} className="border-b border-r border-ink/15 bg-[#fffaf0] p-6">
               <dt className="label text-graphite">{r.label}</dt>
               <dd className="display mt-2 text-[clamp(1.8rem,3vw,2.8rem)]">{r.value}</dd>
               <dd className="label mt-3 text-graphite">Source: {r.source}</dd>
@@ -183,24 +187,31 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     <article className="px-[var(--gutter)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="pt-[calc(var(--header-h)+6vh)]">
-        <div className="label flex flex-wrap items-center gap-x-6 gap-y-2 text-graphite">
+        <div className="pixel flex flex-wrap items-center gap-x-6 gap-y-2 text-graphite">
           <TransitionLink href="/work" label="Work" className="link-u">← Work</TransitionLink>
           <span className="text-burgundy">No. {p.index}</span>
           <span>{p.status}</span>
           {p.period && <span>{p.period}</span>}
         </div>
-        <MaskHeading as="h1" className="display mt-6 text-[clamp(3.4rem,11vw,11.5rem)]" lines={[p.title]} />
+        <div className="mt-6 flex items-end gap-5">
+          <span className="sticker hidden shrink-0 -rotate-6 sm:block">
+            <PixelIcon name={id.icon} size={88} />
+          </span>
+          <MaskHeading as="h1" className="display text-[clamp(3.2rem,10vw,10rem)]" lines={[p.title]} />
+        </div>
         <div className="mt-6 grid gap-8 md:grid-cols-[1fr_1fr]">
-          <p className="display-italic text-[clamp(1.5rem,2.4vw,2.2rem)] text-burgundy">{p.kicker}</p>
+          <p className="display-italic text-[clamp(1.5rem,2.4vw,2.2rem)] text-teal">{p.kicker}</p>
           <p className="prose-ed text-graphite">{p.summary}</p>
         </div>
       </header>
 
       <div className="mt-[8vh] grid gap-8 lg:grid-cols-[3fr_1fr]">
-        <MorphTarget id={`cover-${p.slug}`} className="aspect-[16/10] overflow-hidden">
-          <ProjectCover project={p} />
-        </MorphTarget>
-        <aside className="flex flex-col justify-end gap-6 border-t border-ink/15 pt-6 lg:border-t-0">
+        <RetroWindow title={id.file} icon={id.icon} bar={id.bar}>
+          <MorphTarget id={`cover-${p.slug}`} className="aspect-[16/10] overflow-hidden">
+            <ProjectCover project={p} />
+          </MorphTarget>
+        </RetroWindow>
+        <aside className="sheet flex flex-col justify-end gap-6 self-end p-5">
           <dl className="space-y-4 text-sm">
             <div>
               <dt className="label text-graphite">Status</dt>
@@ -225,7 +236,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <ul className="flex flex-col gap-2">
               {p.links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} target="_blank" rel="noreferrer" className="group flex items-center justify-between border border-ink px-4 py-3 transition-colors hover:bg-ink hover:text-ivory">
+                  <a href={l.href} target="_blank" rel="noreferrer" className="btn w-full justify-between">
                     <span className="label">{l.label}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
@@ -233,7 +244,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               ))}
             </ul>
           )}
-          <p className="label text-graphite">Cover: generated illustration</p>
+          <p className="pixel text-[10px] text-graphite">cover: generated illustration</p>
         </aside>
       </div>
 
@@ -245,14 +256,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         ))}
       </div>
 
-      <nav aria-label="Next project" className="-mx-[var(--gutter)] mt-[6vh] bg-ink px-[var(--gutter)] py-[10vh] text-ivory on-dark">
+      <nav aria-label="Next project" className="on-dark -mx-[var(--gutter)] mt-[6vh] border-t-2 border-ink bg-forest px-[var(--gutter)] py-[10vh] text-ivory">
         <TransitionLink href={`/work/${next.slug}`} morphId={`cover-${next.slug}`} className="group grid items-end gap-8 md:grid-cols-[1fr_22rem]">
           <div>
-            <p className="label text-sand">Next exhibit · No. {next.index}</p>
+            <p className="pixel text-marigold">next file · No. {next.index}</p>
             <p className="display mt-4 text-[clamp(3rem,9vw,9rem)] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:translate-x-4">{next.title}</p>
             <p className="mt-2 text-ivory/70">{next.kicker}</p>
           </div>
-          <div className="aspect-[4/3] overflow-hidden ring-1 ring-ivory/20" data-morph={`cover-${next.slug}`}>
+          <div className="aspect-[4/3] overflow-hidden border-2 border-ivory" data-morph={`cover-${next.slug}`}>
             <ProjectCover project={next} />
           </div>
         </TransitionLink>

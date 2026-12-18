@@ -5,3 +5,11 @@
 - Added a WebGL particle hero with four forms, a kinetic menu, curtain and morph transitions, a pinned gallery and a filterable work index.
 - Added 12 case studies with interactive demos, plus About, Experience, Research, Resume and Contact pages.
 - Added the Playwright + axe suite, SEO metadata, sitemap, robots, OG image and security headers.
+
+## 2026-12-18: "The Workbench" redesign (branch `workbench`)
+- New visual identity: graph-paper desk, retro OS windows, stickers, toy bricks, pixel icons, the Bit mascot, and a forest/marigold/tomato/teal palette.
+- Hero: procedural 3D toy-brick diorama with a live pixel screen, an assembly intro, cursor tracking, click interactions and 8-bit mode.
+- Navigation: retro menu bar with folder tabs, a mobile Start-menu window and a pixel-dissolve page transition.
+- Home: readme statement + ID card, project windows (3 large, 6 on a "desktop"), brick toolkit, research folder, message window.
+- Pages: Work as a file browser, case studies in windows, About as an ID card with a level map and toolkit, Experience as journal sheets with collectible certification cards, Research as a manila folder, Resume as a file window, Contact as a mailbox and postcard over a network canvas, and a Bit 404 page.
+- Removed the particle hero and the intro overlay. No content was removed.

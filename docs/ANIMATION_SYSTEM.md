@@ -1,17 +1,20 @@
 # Animation system
 
-| System | Owns | Never does |
-| --- | --- | --- |
-| **GSAP + ScrollTrigger** | intro, menu, page transitions, reveals, scrubbed text, pinned gallery, architecture line | render 3D |
-| **Lenis** | wheel smoothing (desktop, fine pointer only), driven by GSAP's ticker | run on touch or with reduced motion |
-| **Three.js** | hero particle field and its render loop | read scroll directly. It receives `setStage()` and `setPointer()` |
-| **CSS** | hover underlines, small transitions, intro fail-safe | choreography |
+| System | Owns |
+|---|---|
+| **GSAP + ScrollTrigger** | Hero text entrance; diorama assembly (bricks drop in with `bounce.out`); Bit's wave, chip spin and plant wiggle; scroll-linked diorama turn and sink; project windows popping open; parallax stickers; toolkit bricks tumbling into rows; Start-menu window and icon pops; pixel-dissolve page transition; FLIP cover morph; mailbox and postcard sequence |
+| **Lenis** | Wheel smoothing on desktop with a fine pointer, driven by `gsap.ticker` (one clock) |
+| **Three.js** (vanilla) | One scene: `hero/DeskScene.ts` |
+| **2D canvas** | `contact/NetField.tsx`, a lightweight network field |
+| **CSS** | Hovers, the caret blink, Bit's bob on the 404 page |
 
-Motion (Framer Motion) is not used. Every need was covered by GSAP, and one timeline engine avoids conflicts.
+## Libraries considered and not used
+- **Vanta.js**: its last release ships against an old three.js build and would open a second WebGL context. Its "NET" idea was rewritten from scratch as a 2D canvas instead, with no copied code.
+- **React Three Fiber / Drei / react-postprocessing**: one hand-managed scene didn't need them. The "pixel" effect is done by rendering at 0.28× resolution and upscaling with `image-rendering: pixelated`, so no post-processing pass is needed.
 
-**Rules**
-- One shared clock: Lenis is driven by `gsap.ticker`; ScrollTrigger refreshes on font load and on body resize.
-- Pins must sit inside a React-owned wrapper (GSAP inserts a pin-spacer), and are created in layout effects so they unwrap before unmount.
-- WebGL renders only while visible and the tab is active; it starts at idle time and drops DPR if it measures under 40 fps.
-- `prefers-reduced-motion`: no intro, no pins, no Lenis, static hero form (selectable), reveals disabled, page transitions instant.
-- Easing vocabulary: `expo.out` for entrances, `expo.inOut` for curtains and morphs, `none` for scrubbed scroll.
+## Rules
+- There is one WebGL context site-wide. It renders only while visible and the tab is active, loads after page load and idle time, and limits pixel ratio to 1.75 on high-tier devices and 1.25 on low-tier ones. Shadows are high-tier only.
+- All studs are a single `InstancedMesh`. Geometries and materials are disposed on unmount.
+- ScrollTriggers that pin or tween are created with `gsap.matchMedia` / `gsap.context` and reverted on unmount.
+- **Reduced motion:** no assembly, no scroll turn, no pops. The diorama renders still, but clicks still work. The page transition is instant.
+- **Easter eggs:** press **P** (or the "8-bit mode" button) for pixel rendering. Click Bit, the screen (three programs), the chip or the plant.

@@ -37,7 +37,7 @@ Legend: [x] implemented and verified · [~] implemented, needs owner review · [
 
 ## Phase 6: QA (latest run in TESTING.md)
 - [x] Type check, ESLint, production build: clean
-- [x] Playwright: 54/54 (desktop + mobile)
+- [x] Playwright: 54/54 (desktop + mobile), re-run after the Workbench redesign
 - [x] axe WCAG 2 A/AA: no serious or critical issues on 11 routes
 - [x] Lighthouse: see TESTING.md (mobile LCP above 2.5 s target under throttling)
 - [ ] Real-device testing (iOS Safari, Android Chrome, low-end GPU)
@@ -47,3 +47,15 @@ Legend: [x] implemented and verified · [~] implemented, needs owner review · [
 - [ ] Push `redesign` branch. **Blocked:** GitHub push permission (see DEPLOYMENT.md)
 - [ ] Vercel preview → review → production
 - [ ] Cloudflare domain after approval
+
+## Workbench redesign (2026-12-18)
+- [x] Five Behance references viewed in a real browser
+- [x] Design system (tokens, fonts, pixel icons, windows, bricks, stickers)
+- [x] 3D diorama hero with interactions, reduced-motion still frame and a no-WebGL fallback
+- [x] Menu bar, Start menu, pixel transition
+- [x] Home sections; all 8 pages restyled; 404
+- [x] Type check, lint, build, Playwright 54/54, axe clean
+- [x] Visual review at 1440×900, iPad Mini and iPhone 13; no horizontal overflow
+- [x] Lighthouse: desktop home Perf 99 / A11y 100; mobile home Perf 86–87 (LCP 3.8 s throttled, TBT 110–160 ms)
+- [ ] Real-device check (iOS Safari, Android, low-end GPU): owner
+- [ ] Owner approval, then merge `workbench` into `main`

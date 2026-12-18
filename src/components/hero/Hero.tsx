@@ -1,228 +1,228 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { glTier } from "@/lib/webgl";
 import { useReducedMotionStore } from "@/lib/hooks";
-import { INTRO_EVENT, introDone } from "@/components/Intro";
-import { getLenis } from "@/components/SmoothScroll";
-import { graph, panes, signals, silicon, stages } from "./shapes";
-import type { ParticleScene } from "./ParticleScene";
+import type { DeskScene } from "./DeskScene";
 import { profile } from "@/content/profile";
+import TransitionLink from "@/components/transition/TransitionLink";
+import PixelIcon from "@/components/ui/PixelIcon";
+import { RetroWindow, Squiggle, Sparkle } from "@/components/ui/Retro";
 
 const noop = () => () => {};
 
-/** Map scroll progress to a stage value that holds on each form. */
-function progressToStage(p: number) {
-  const seg = p * 3; // 0..3
-  const i = Math.min(2, Math.floor(seg));
-  const k = Math.min(1, Math.max(0, (seg - i - 0.3) / 0.5));
-  return i + (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-}
+const LINES: Record<string, string> = {
+  bot: "Hi, I'm Bit! I help out around the workbench.",
+  computer: "Click the screen again for the next program.",
+  chip: "Spinning up some silicon…",
+  plant: "Even engineers water their plants.",
+};
 
 export default function Hero() {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<ParticleScene | null>(null);
+  const scene = useRef<DeskScene | null>(null);
   const tier = useSyncExternalStore(noop, glTier, () => "pending" as const);
   const reduced = useReducedMotionStore();
-  const [stage, setStage] = useState(0);
+  const [bubble, setBubble] = useState<string | null>(null);
+  const [pixel, setPixel] = useState(false);
 
-  // ── WebGL: lazy, adaptive, paused off-screen ──
+  // ── 3D: lazy, idle-started, paused off-screen ──
   useEffect(() => {
-    const t = tier;
-    const reduce = reduced;
-    if (t === "none" || t === "pending" || !canvas.current) return;
+    if (tier === "none" || tier === "pending" || !canvas.current) return;
     let disposed = false;
     let io: IntersectionObserver | undefined;
     let ro: ResizeObserver | undefined;
-
-    // Defer the WebGL work until the main thread is idle, so it never competes with first paint.
-    const idle = (cb: () => void) =>
-      typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300);
-    idle(() => import("./ParticleScene").then(({ ParticleScene }) => {
-      if (disposed || !canvas.current) return;
-      const pr = Math.min(window.devicePixelRatio, t === "high" ? 1.75 : 1.25);
-      const s = new ParticleScene(canvas.current, { count: t === "high" ? 16000 : 8000, pixelRatio: pr, still: reduce });
-      s.onSlow = () => s.setPixelRatio(1);
-      scene.current = s;
-      ro = new ResizeObserver(() => s.resize());
-      ro.observe(canvas.current);
-      io = new IntersectionObserver(([e]) => (e.isIntersecting ? s.start() : s.stop()), { threshold: 0 });
-      io.observe(canvas.current);
-      gsap.fromTo(canvas.current, { opacity: 0 }, { opacity: 1, duration: 1.6, ease: "power2.out" });
-    }));
-
-    const onVis = () => (document.hidden ? scene.current?.stop() : scene.current?.start());
+    let st: ScrollTrigger | undefined;
+    // Load three.js only after the page has loaded and the main thread is idle;
+    // on low-tier devices wait a little longer so it never blocks first input.
+    const idle = (cb: () => void) => {
+      const go = () =>
+        typeof window.requestIdleCallback === "function"
+          ? window.requestIdleCallback(cb, { timeout: tier === "low" ? 3000 : 900 })
+          : setTimeout(cb, tier === "low" ? 1200 : 200);
+      if (document.readyState === "complete") go();
+      else window.addEventListener("load", go, { once: true });
+    };
+    idle(() =>
+      import("./DeskScene").then(({ DeskScene }) => {
+        if (disposed || !canvas.current) return;
+        const s = new DeskScene(canvas.current, {
+          tier,
+          still: reduced,
+          onHit: (what) => setBubble(LINES[what]),
+        });
+        scene.current = s;
+        ro = new ResizeObserver(() => s.resize());
+        ro.observe(canvas.current);
+        io = new IntersectionObserver(([e]) => (e.isIntersecting && !reduced ? s.start() : s.stop()));
+        io.observe(canvas.current);
+        gsap.fromTo(canvas.current, { opacity: 0 }, { opacity: 1, duration: 0.4 });
+        s.assemble();
+        if (!reduced)
+          st = ScrollTrigger.create({
+            trigger: section.current,
+            start: "top top",
+            end: "bottom top",
+            onUpdate: (self) => s.setScroll(self.progress),
+          });
+      })
+    );
+    const onVis = () => (document.hidden ? scene.current?.stop() : !reduced && scene.current?.start());
     document.addEventListener("visibilitychange", onVis);
     return () => {
       disposed = true;
       io?.disconnect();
       ro?.disconnect();
+      st?.kill();
       document.removeEventListener("visibilitychange", onVis);
       scene.current?.dispose();
       scene.current = null;
     };
   }, [tier, reduced]);
 
-  // ── Pointer ──
-  useEffect(() => {
-    const el = section.current!;
-    const move = (e: PointerEvent) => {
-      const r = canvas.current?.getBoundingClientRect();
-      if (!r) return;
-      const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
-      const ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
-      scene.current?.setPointer(nx, ny, e.pointerType === "mouse");
-    };
-    const leave = () => scene.current?.setPointer(0, 0, false);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-    };
-  }, []);
-
-  // ── Scroll-driven morph (sticky stage; GSAP only reads progress) ──
-  useEffect(() => {
-    if (reduced) return;
-    const st = ScrollTrigger.create({
-      trigger: section.current,
-      start: "top top",
-      end: "bottom bottom",
-      onUpdate: (self) => {
-        const s = progressToStage(self.progress);
-        scene.current?.setStage(s);
-        setStage(Math.round(s));
-      },
-    });
-    return () => st.kill();
-  }, [reduced]);
-
-  // ── Typographic entrance, after the intro curtain ──
-  useEffect(() => {
-    const el = section.current!;
-    const ctx = gsap.context(() => {
-      gsap.set(".h-char", { yPercent: 115 });
-      gsap.set(".h-fade", { autoAlpha: 0, y: 14 });
-    }, el);
-    const play = () =>
-      ctx.add(() => {
-        gsap
-          .timeline()
-          .to(".h-char", { yPercent: 0, duration: 1.3, stagger: 0.025, ease: "expo.out" })
-          .to(".h-fade", { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, ease: "expo.out" }, "-=0.9");
-      });
-    if (introDone()) play();
-    else window.addEventListener(INTRO_EVENT, play, { once: true });
-    return () => {
-      window.removeEventListener(INTRO_EVENT, play);
-      ctx.revert();
-    };
-  }, []);
-
-  const jumpTo = (i: number) => {
-    if (reduced || !section.current) {
-      scene.current?.setStage(i);
-      setStage(i);
-      return;
-    }
-    const top = section.current.offsetTop;
-    const span = section.current.offsetHeight - window.innerHeight;
-    const y = top + span * ((i + (i === 0 ? 0 : 0.05)) / 3);
-    const l = getLenis();
-    if (l) l.scrollTo(y, { duration: 1.4 });
-    else window.scrollTo({ top: y, behavior: "smooth" });
+  const norm = (e: React.MouseEvent) => {
+    const r = canvas.current!.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1)] as const;
   };
 
-  const first = "Oorjitha";
-  const last = "Bhimavarapu";
+  // easter egg: press "p" for pixel mode
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "p" || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest("input,textarea,select")) return;
+      setPixel((v) => !v);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => scene.current?.setPixelMode(pixel), [pixel]);
+
+  // text entrance
+  useEffect(() => {
+    if (reduced) return;
+    const ctx = gsap.context(() => {
+      gsap
+        .timeline({ defaults: { ease: "expo.out" } })
+        // the name itself is not animated: it is the page's largest paint and must show at once
+        .from(".h-pop", { scale: 0.6, rotate: -8, autoAlpha: 0, duration: 0.7, stagger: 0.07, ease: "back.out(2)" })
+        .from(".h-fade", { y: 18, autoAlpha: 0, duration: 0.8, stagger: 0.06 }, "-=0.6")
+        .from(".h-squiggle path", { strokeDasharray: 400, strokeDashoffset: 400, duration: 1.2, ease: "power2.inOut" }, "-=0.9");
+    }, section);
+    return () => ctx.revert();
+  }, [reduced]);
+
+  useEffect(() => {
+    if (!bubble) return;
+    const id = setTimeout(() => setBubble(null), 3200);
+    return () => clearTimeout(id);
+  }, [bubble]);
 
   return (
-    <section
-      ref={section}
-      aria-label="Introduction"
-      className={`on-dark relative bg-ink text-ivory ${reduced ? "h-[100svh]" : "h-[340vh]"}`}
-    >
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="drafting-dark absolute inset-0 opacity-50" aria-hidden="true" />
-        {tier !== "none" && tier !== "pending" && (
-          <canvas ref={canvas} className="absolute inset-0 h-full w-full opacity-0" aria-hidden="true" />
-        )}
-        {tier === "none" && <HeroFallback stage={stage} />}
-
-        {/* Corner metadata */}
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--header-h)+1rem)] flex justify-between px-[var(--gutter)]">
-          <p className="h-fade label max-w-[18rem] text-ivory/70">B.Tech Electronics &amp; Computers Engineering · Amrita Vishwa Vidyapeetham</p>
-          <p className="h-fade label hidden text-right text-ivory/70 md:block">
-            Portfolio · 2026
-            <br />
-            Open to engineering roles
+    <section ref={section} aria-label="Introduction" className="graph relative overflow-hidden pt-[var(--header-h)]">
+      <div className="grid min-h-[calc(100svh-var(--header-h))] grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-1">
+        {/* ── Words ── */}
+        <div className="relative z-10 order-2 flex flex-col justify-center px-[var(--gutter)] pb-12 pt-4 lg:order-1 lg:py-12">
+          <p className="h-pop pixel hard-sm mb-6 inline-flex w-fit -rotate-2 items-center gap-2 bg-marigold px-2.5 py-1.5">
+            <PixelIcon name="star" size={14} /> hello, world! i&rsquo;m
           </p>
+          <h1 className="relative">
+            <span className="sr-only">{profile.name}</span>
+            <span aria-hidden="true" className="h-line line-mask">
+              <span className="display text-[clamp(3.4rem,8.6vw,8.8rem)]">Oorjitha</span>
+            </span>
+            <span aria-hidden="true" className="h-line line-mask">
+              <span className="display text-[clamp(2.3rem,5.6vw,5.7rem)] text-teal">Bhimavarapu</span>
+            </span>
+            <Squiggle className="h-squiggle mt-1 h-3 w-[min(22rem,70%)]" />
+          </h1>
+
+          <p className="h-fade mt-7 max-w-xl text-[clamp(1.05rem,1.3vw,1.25rem)] leading-relaxed">
+            A software engineer who builds across the stack: interfaces, backend services, data and AI, and the occasional microcontroller.
+            This is my workbench.
+          </p>
+
+          <ul className="h-fade mt-6 flex flex-wrap gap-2" aria-label="At a glance">
+            <li className="chip"><PixelIcon name="radar" size={14} /> Founding Engineer · Vensora</li>
+            <li className="chip"><PixelIcon name="flask" size={14} /> B.Tech ECE · Amrita</li>
+            <li className="chip bg-[#d9eddf]"><span className="h-2 w-2 rounded-full bg-teal" aria-hidden="true" /> Open to engineering roles</li>
+          </ul>
+
+          <div className="h-fade mt-9 flex flex-wrap gap-4">
+            <TransitionLink href="/work" label="Work" className="btn btn-primary">
+              <PixelIcon name="folder" size={16} /> See my projects
+            </TransitionLink>
+            <TransitionLink href="/resume" label="Resume" className="btn">
+              <PixelIcon name="doc" size={16} /> Resumes
+            </TransitionLink>
+          </div>
         </div>
 
-        {/* Name */}
-        <div className="absolute inset-x-0 bottom-0 px-[var(--gutter)] pb-[7vh]">
-          <h1 className="relative">
-            <span className="sr-only">{profile.name}, engineer</span>
-            <span aria-hidden="true" className="line-mask">
-              <span className="display-italic block text-[clamp(3.6rem,min(11vw,19vh),12rem)] leading-[0.9]">
-                {first.split("").map((c, i) => (
-                  <span key={i} className="h-char inline-block">{c}</span>
-                ))}
-              </span>
-            </span>
-            <span aria-hidden="true" className="line-mask">
-              <span className="display block text-[clamp(2.2rem,min(6.4vw,11vh),7rem)] leading-[1] text-ivory/85">
-                {last.split("").map((c, i) => (
-                  <span key={i} className="h-char inline-block">{c}</span>
-                ))}
-              </span>
-            </span>
-          </h1>
-          <div className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-ivory/15 pt-6">
-            <p className="max-w-md text-[1.05rem] leading-relaxed text-ivory/80">{profile.headline}</p>
-            <div className="h-fade flex items-center gap-5">
-              <ol className="hidden items-center gap-5 md:flex" aria-label="Forms">
-                {stages.map((s, i) => (
-                  <li key={s.key}>
-                    <button
-                      type="button"
-                      onClick={() => jumpTo(i)}
-                      aria-current={stage === i ? "step" : undefined}
-                      className={`label flex items-center gap-2 py-1 transition-colors ${stage === i ? "text-sand" : "text-ivory/45 hover:text-ivory"}`}
-                    >
-                      <span className={`block h-px transition-all duration-700 ${stage === i ? "w-6 bg-sand" : "w-2 bg-current"}`} aria-hidden="true" />
-                      {String(i + 1).padStart(2, "0")} {s.label}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <span className="relative block h-8 w-px overflow-hidden bg-ivory/20 md:hidden" aria-hidden="true">
-                <span className="absolute inset-x-0 top-0 h-1/2 animate-[scrollcue_1.8s_ease-in-out_infinite] bg-sand" />
-              </span>
-              <span className="label text-ivory/60 md:hidden">Scroll — four forms</span>
-            </div>
+        {/* ── Diorama ── */}
+        <div className="relative order-1 h-[52svh] min-h-[320px] lg:order-2 lg:h-auto">
+          {tier !== "none" && tier !== "pending" ? (
+            <canvas
+              ref={canvas}
+              className="absolute inset-0 h-full w-full touch-pan-y opacity-0"
+              role="img"
+              aria-label="A toy-brick desk with a retro computer, keyboard, a small robot called Bit, a microchip and a plant."
+              onPointerMove={(e) => {
+                const [x, y] = norm(e);
+                scene.current?.setPointer(x, y);
+              }}
+              onPointerLeave={() => scene.current?.setPointer(0, 0)}
+              onClick={(e) => {
+                const [x, y] = norm(e);
+                scene.current?.click(x, y);
+              }}
+            />
+          ) : (
+            <HeroFallback />
+          )}
+
+          <div aria-live="polite" className="pointer-events-none absolute right-[8%] top-[12%] max-w-[16rem]">
+            {bubble && (
+              <p className="pixel hard bg-white px-3 py-2 leading-snug" style={{ animation: "bob 2s ease-in-out infinite" }}>
+                {bubble}
+              </p>
+            )}
           </div>
+
+          <RetroWindow title="status.txt" icon="doc" className="h-fade absolute bottom-6 right-[var(--gutter)] hidden w-[17rem] rotate-[1.5deg] xl:flex" bodyClassName="p-3 font-mono text-[12px] leading-6">
+            <p>&gt; building: Vensora (pre-beta)</p>
+            <p>&gt; also: Wonderfoundry, Manan</p>
+            <p className="caret">&gt; open to: SWE · full-stack · data · AI</p>
+          </RetroWindow>
+
+          {/* keyboard-accessible versions of the canvas interactions */}
+          <div className="h-fade absolute left-[var(--gutter)] top-3 flex flex-wrap gap-2 lg:left-4 lg:top-6">
+            <button type="button" className="pixel hard-sm bg-white px-2 py-1 hover:bg-marigold" onClick={() => scene.current?.trigger("bot")}>
+              wave at Bit
+            </button>
+            <button
+              type="button"
+              aria-pressed={pixel}
+              className={`pixel hard-sm px-2 py-1 ${pixel ? "bg-ink text-ivory" : "bg-white hover:bg-marigold"}`}
+              onClick={() => setPixel((v) => !v)}
+            >
+              8-bit mode
+            </button>
+          </div>
+          <Sparkle className="h-fade absolute bottom-[18%] left-[8%] hidden h-6 w-6 lg:block" color="#f2a93b" />
         </div>
       </div>
     </section>
   );
 }
 
-/** Static SVG rendering of the same point clouds, for browsers without WebGL. */
-function HeroFallback({ stage }: { stage: number }) {
-  const sets = useMemo(() => [panes(900), graph(900), signals(900), silicon(900)], []);
-  const pts = sets[stage];
-  const dots = [];
-  for (let i = 0; i < pts.length; i += 3) {
-    const z = pts[i + 2];
-    dots.push(<circle key={i} cx={pts[i] * 100} cy={-pts[i + 1] * 100} r={1.1 + (z + 1) * 0.5} opacity={0.35 + (z + 1.2) * 0.2} />);
-  }
+/** No-WebGL fallback: the mascot as flat pixel art. */
+function HeroFallback() {
   return (
-    <svg viewBox="-260 -190 520 380" className="absolute inset-0 h-full w-full text-ivory md:translate-x-[12%]" aria-hidden="true" fill="currentColor">
-      {dots}
-    </svg>
+    <div className="absolute inset-0 flex items-center justify-center">
+      <div className="relative">
+        <PixelIcon name="bot" size={180} className="sticker" title="Bit, the workbench robot" />
+        <PixelIcon name="star" size={48} className="absolute -right-10 -top-6" />
+      </div>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plate } from "@/components/ui/Reveal";
 import ContactStage from "@/components/ContactStage";
+import NetField from "@/components/contact/NetField";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -10,10 +11,11 @@ export const metadata: Metadata = {
 
 export default function Contact() {
   return (
-    <div className="on-dark relative min-h-[100svh] overflow-hidden bg-ink px-[var(--gutter)] pb-[10vh] pt-[calc(var(--header-h)+8vh)] text-ivory">
+    <div className="on-dark relative min-h-[100svh] overflow-hidden bg-forest px-[var(--gutter)] pb-[12vh] pt-[calc(var(--header-h)+8vh)] text-ivory">
       <div className="drafting-dark absolute inset-0" aria-hidden="true" />
+      <NetField />
       <div className="relative">
-        <Plate n="C" className="text-ivory/80">Contact</Plate>
+        <Plate n="C">Contact</Plate>
         <ContactStage />
       </div>
     </div>

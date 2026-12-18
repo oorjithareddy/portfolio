@@ -1,107 +1,117 @@
 import Hero from "@/components/hero/Hero";
-import SelectedWork from "@/components/work/SelectedWork";
-import { MaskHeading, Plate, Reveal, ScrubText } from "@/components/ui/Reveal";
+import ProjectWindows from "@/components/home/ProjectWindows";
+import Toolkit from "@/components/home/Toolkit";
+import { Reveal, ScrubText } from "@/components/ui/Reveal";
 import TransitionLink from "@/components/transition/TransitionLink";
-import { capabilities, profile, publications } from "@/content/profile";
-import { getProject } from "@/content/projects";
+import PixelIcon from "@/components/ui/PixelIcon";
+import { Clip, RetroWindow, Sparkle, Tag } from "@/components/ui/Retro";
+import { profile, publications } from "@/content/profile";
 
 export default function Home() {
+  const pub = publications[0];
   return (
     <>
       <Hero />
 
-      {/* I — Statement */}
-      <section className="drafting relative px-[var(--gutter)] py-[18vh]" aria-labelledby="statement">
-        <Plate n="I">Statement</Plate>
-        <h2 id="statement" className="sr-only">About this work</h2>
-        <ScrubText
-          className="display mt-10 max-w-[22ch] text-[clamp(2.1rem,5.2vw,5.4rem)] leading-[1.02]"
-          text="I like problems that span layers: a sensor and the model that reads it, a database and the interface on top of it, a scheduler and the deadline it has to meet."
-        />
-        <div className="mt-16 grid gap-10 md:grid-cols-[1fr_1fr] md:pl-[20vw]">
-          <Reveal>
-            <p className="prose-ed text-graphite">{profile.intro}</p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="prose-ed text-graphite">
-              This site is an exhibition of that work. Each project is shown with its problem, architecture, implementation and honest
-              limitations, with interactive models where they help explain an idea.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      <SelectedWork />
-
-      {/* III — Capabilities as a cross-section of the stack */}
-      <section className="on-dark relative bg-ink px-[var(--gutter)] py-[16vh] text-ivory" aria-labelledby="cap-title">
-        <div className="drafting-dark absolute inset-0" aria-hidden="true" />
-        <div className="relative">
-          <Plate n="III">Section through the stack</Plate>
-          <MaskHeading
-            className="display mt-6 text-[clamp(2.8rem,6.5vw,6.5rem)]"
-            lines={[
-              <>From silicon</>,
-              <>
-                to <span className="display-italic text-sand">interface</span>
-              </>,
-            ]}
-          />
-          <p className="mt-6 max-w-lg text-ivory/70">
-            Five layers I work in. Each row lists the tools I have used and links to the projects that show it. There are no self-ratings.
-          </p>
-
-          <ol className="mt-16 border-t border-ivory/15">
-            {capabilities.map((c, i) => (
-              <Reveal as="li" key={c.layer} delay={i * 0.04} className="group border-b border-ivory/15">
-                <div className="grid gap-4 py-7 md:grid-cols-[5rem_minmax(14rem,1.1fr)_2fr_1.3fr] md:items-baseline">
-                  <span className="label text-sand">L{c.layer}</span>
-                  <h3 className="display text-[clamp(1.8rem,3vw,2.8rem)] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:translate-x-3">
-                    {c.label}
-                  </h3>
-                  <p className="font-mono text-sm leading-7 text-ivory/80">{c.tools.join("  ·  ")}</p>
-                  <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                    {c.evidence.map((slug) => {
-                      const p = getProject(slug)!;
-                      return (
-                        <li key={slug}>
-                          <TransitionLink href={`/work/${slug}`} label={p.title} className="link-u text-ivory/70 hover:text-sand">
-                            {p.title}
-                          </TransitionLink>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* IV — Research */}
-      <section className="px-[var(--gutter)] py-[16vh]" aria-labelledby="res-title">
-        <Plate n="IV">Research</Plate>
-        <div className="mt-10 grid gap-12 md:grid-cols-[1.4fr_1fr]">
+      {/* ── Intro: editorial statement + ID card ── */}
+      <section aria-labelledby="intro-title" className="relative overflow-hidden border-y-2 border-ink bg-[#fffaf0] px-[var(--gutter)] py-[14vh]">
+        <div className="dots absolute inset-0 opacity-40" aria-hidden="true" />
+        <div className="relative grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
-            <p className="label text-burgundy">Published · {publications[0].year}</p>
-            <MaskHeading
-              as="h2"
-              className="display mt-4 text-[clamp(2.2rem,4.4vw,4.4rem)] leading-[0.98]"
-              lines={[<>Smart Diet Curation</>, <span key="b" className="display-italic text-burgundy">personalising nutrition</span>]}
+            <Tag color="#9cc7e8"><PixelIcon name="star" size={14} /> readme.md</Tag>
+            <h2 id="intro-title" className="sr-only">About this workbench</h2>
+            <ScrubText
+              className="display mt-8 max-w-[20ch] text-[clamp(2.1rem,4.6vw,4.6rem)] leading-[1.02]"
+              text="I like problems that cross layers: a sensor and the model that reads it, a database and the screen on top of it, a scheduler and the deadline it has to meet."
             />
-            <p className="mt-6 max-w-xl text-graphite">{publications[0].venue}</p>
+            <Reveal className="mt-10 grid max-w-3xl gap-6 md:grid-cols-2">
+              <p className="leading-relaxed text-graphite">{profile.intro}</p>
+              <p className="leading-relaxed text-graphite">
+                Every project here comes with its problem, architecture, my contribution and honest limitations. Many have a small
+                interactive model you can play with.
+              </p>
+            </Reveal>
           </div>
-          <Reveal className="self-end">
-            <p className="prose-ed text-graphite">
-              Also in progress: a multimodal glove that recognises materials from touch, electrical response and smell, and an experimental
-              comparison of real-time schedulers on a Cortex-M4.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-6">
-              <TransitionLink href="/research" label="Research" className="label link-u text-burgundy">Research →</TransitionLink>
-              <a href={publications[0].href} target="_blank" rel="noreferrer" className="label link-u">DOI ↗</a>
+
+          {/* ID card */}
+          <Reveal className="relative mx-auto w-full max-w-sm">
+            <Clip className="absolute -top-9 left-1/2 z-10 h-16 w-14 -translate-x-1/2" />
+            <div className="hard relative rotate-[2deg] bg-manila p-5">
+              <div className="flex items-center justify-between border-b-2 border-dashed border-ink/40 pb-3">
+                <span className="pixel">Engineer ID</span>
+                <span className="pixel">No. 2026</span>
+              </div>
+              <div className="mt-4 grid grid-cols-[6rem_1fr] gap-4">
+                <div className="grid aspect-square place-items-center border-2 border-ink bg-sky">
+                  <PixelIcon name="bot" size={72} title="Bit, the site mascot" />
+                </div>
+                <dl className="space-y-2 text-sm">
+                  <div><dt className="pixel text-[10px]">name</dt><dd className="font-semibold leading-tight">{profile.name}</dd></div>
+                  <div><dt className="pixel text-[10px]">role</dt><dd>Founding Engineer, Vensora</dd></div>
+                  <div><dt className="pixel text-[10px]">degree</dt><dd>B.Tech ECE, Amrita</dd></div>
+                </dl>
+              </div>
+              <p className="mt-4 border-t-2 border-dashed border-ink/40 pt-3 text-sm">
+                Works in: software · full-stack · data · AI · embedded
+              </p>
+              <TransitionLink href="/about" label="About" className="btn mt-4 w-full justify-center text-xs">
+                <PixelIcon name="card" size={14} /> More about me
+              </TransitionLink>
             </div>
+            <Sparkle className="absolute -right-4 -top-2 h-7 w-7" color="#e4572e" />
           </Reveal>
+        </div>
+      </section>
+
+      <ProjectWindows />
+
+      <Toolkit />
+
+      {/* ── Research: a manila folder ── */}
+      <section aria-labelledby="res-title" className="graph px-[var(--gutter)] py-[14vh]">
+        <Reveal className="relative mx-auto max-w-5xl">
+          <div className="relative">
+            <div className="hard-sm absolute -top-9 left-6 h-10 w-48 border-b-0 bg-manila px-4 pt-2" aria-hidden="true">
+              <span className="pixel">research/</span>
+            </div>
+            <div className="hard relative bg-manila p-6 sm:p-10">
+              <div className="sheet relative -rotate-[1deg] p-6 sm:p-9">
+                <span className="tape -top-3 right-10 rotate-[8deg]" aria-hidden="true" />
+                <p className="pixel text-burgundy">Published · {pub.year}</p>
+                <h2 id="res-title" className="display mt-3 text-[clamp(1.9rem,3.8vw,3.4rem)] leading-[1]">
+                  Smart Diet Curation
+                </h2>
+                <p className="display-italic mt-2 text-[clamp(1.1rem,1.6vw,1.4rem)] text-teal">
+                  Personalising nutrition for multiple health conditions and allergen management
+                </p>
+                <p className="mt-4 text-graphite">{pub.venue}</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <TransitionLink href="/research" label="Research" className="btn text-xs">All research</TransitionLink>
+                  <a href={pub.href} target="_blank" rel="noreferrer" className="btn btn-dark text-xs">Read on Springer ↗</a>
+                </div>
+              </div>
+              <p className="mt-6 max-w-2xl text-sm">
+                Also in progress: a multimodal glove that recognises materials from touch, electrical response and smell, and an
+                experimental comparison of real-time schedulers on a Cortex-M4.
+              </p>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ── Closing ── */}
+      <section aria-labelledby="cta-title" className="border-t-2 border-ink bg-marigold px-[var(--gutter)] py-[12vh]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[1.3fr_1fr]">
+          <h2 id="cta-title" className="display text-[clamp(2.6rem,6vw,5.6rem)]">
+            Got something worth building?
+          </h2>
+          <RetroWindow title="new_message.txt" icon="mail" bar="#fffaf0" className="rotate-[1.5deg]" bodyClassName="p-5">
+            <p className="font-mono text-sm">To: {profile.email}</p>
+            <p className="caret mt-2 font-mono text-sm">Hi Oorjitha,</p>
+            <TransitionLink href="/contact" label="Contact" className="btn btn-primary mt-5 text-xs">
+              <PixelIcon name="mail" size={14} /> Write to me
+            </TransitionLink>
+          </RetroWindow>
         </div>
       </section>
     </>

@@ -10,7 +10,7 @@ import { prefersReducedMotion } from "@/lib/hooks";
  * Page transitions — owned entirely by GSAP.
  *
  * Two kinds:
- *  1. Curtain: an ink "slide" carrying the destination title wipes across,
+ *  1. Pixel dissolve: coloured blocks cover the page with an "opening…" window,
  *     the route changes underneath, then the slide exits upward.
  *     This is the presentation-deck "next slide" transition.
  *  2. Morph: a shared element (a project cover) is cloned, the route changes,
@@ -145,19 +145,23 @@ export default function TransitionProvider({ children }: { children: ReactNode }
         return;
       }
 
-      // ── Curtain ──
+      // ── Pixel dissolve ──
       const c = curtain.current!;
-      if (curtainLabel.current) curtainLabel.current.textContent = opts.label ?? "";
-      const tl = gsap.timeline();
-      tl.set(c, { visibility: "visible", yPercent: 100 })
-        .to(c, { yPercent: 0, duration: 0.6, ease: "expo.inOut" })
-        .fromTo(curtainLabel.current, { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "expo.out" }, "-=0.25");
-      await tl.then();
+      const cells = c.querySelectorAll(".px-cell");
+      if (curtainLabel.current) curtainLabel.current.textContent = (opts.label ?? "page").toLowerCase();
+      await gsap
+        .timeline()
+        .set(c, { visibility: "visible" })
+        .fromTo(cells, { scale: 0 }, { scale: 1.02, duration: 0.22, ease: "power1.out", stagger: { amount: 0.42, from: "random" } })
+        .fromTo(".px-win", { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 0.6, autoAlpha: 0 }, { xPercent: -50, yPercent: -50, scale: 1, autoAlpha: 1, duration: 0.3, ease: "back.out(2)" }, "-=0.2")
+        .fromTo(".px-bar", { scaleX: 0 }, { scaleX: 0.7, duration: 0.3, ease: "power1.out" }, "<")
+        .then();
       await pushAndWait(href);
       await gsap
         .timeline()
-        .to(curtainLabel.current, { yPercent: -110, duration: 0.4, ease: "expo.in" })
-        .to(c, { yPercent: -100, duration: 0.7, ease: "expo.inOut" }, "-=0.1")
+        .to(".px-bar", { scaleX: 1, duration: 0.15 })
+        .to(".px-win", { scale: 0.8, autoAlpha: 0, duration: 0.2 })
+        .to(cells, { scale: 0, duration: 0.22, ease: "power1.in", stagger: { amount: 0.42, from: "random" } }, "-=0.1")
         .set(c, { visibility: "hidden" })
         .then();
       setBusy(false);
@@ -168,15 +172,22 @@ export default function TransitionProvider({ children }: { children: ReactNode }
   return (
     <TransitionContext.Provider value={{ navigate, registerTarget, busy }}>
       {children}
-      <div
-        ref={curtain}
-        aria-hidden="true"
-        className="on-dark drafting-dark pointer-events-none fixed inset-0 z-[95] flex items-end bg-ink px-[var(--gutter)] pb-[8vh] text-ivory"
-        style={{ visibility: "hidden" }}
-      >
-        <span className="line-mask">
-          <span ref={curtainLabel} className="display block text-[clamp(3.5rem,13vw,13rem)]" />
-        </span>
+      <div ref={curtain} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[95] grid grid-cols-8 grid-rows-6 overflow-hidden" style={{ visibility: "hidden" }}>
+        {Array.from({ length: 48 }, (_, i) => (
+          <span key={i} className="px-cell block" style={{ background: ["#e4572e", "#f2a93b", "#1f6f6e", "#21402f", "#b9a6f2", "#1f1e1a"][(i * 7 + (i >> 3)) % 6], transform: "scale(0)" }} />
+        ))}
+        <div className="px-win hard absolute left-1/2 top-1/2 w-[min(20rem,80vw)] bg-[#fffaf0]" style={{ transform: "translate(-50%,-50%)" }}>
+          <div className="border-b-2 border-ink bg-[#b9a6f2] px-3 py-1.5"><span className="pixel">opening…</span></div>
+          <div className="p-4">
+            <p className="pixel text-base">
+              <span ref={curtainLabel} />
+              .exe
+            </p>
+            <div className="mt-3 h-4 border-2 border-ink bg-white p-[2px]">
+              <div className="px-bar h-full origin-left bg-teal" style={{ backgroundImage: "repeating-linear-gradient(90deg, transparent 0 8px, #fffaf0 8px 10px)" }} />
+            </div>
+          </div>
+        </div>
       </div>
     </TransitionContext.Provider>
   );

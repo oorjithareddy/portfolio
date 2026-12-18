@@ -7,6 +7,9 @@ import { categories, projects, type Category } from "@/content/projects";
 import ProjectCover from "./ProjectCover";
 import { useTransition } from "@/components/transition/TransitionProvider";
 import { prefersReducedMotion } from "@/lib/hooks";
+import { idOf } from "@/content/identity";
+import PixelIcon from "@/components/ui/PixelIcon";
+import { RetroWindow } from "@/components/ui/Retro";
 
 /**
  * Exhibition index. Left: the catalogue. Right (desktop): a sticky stage
@@ -71,7 +74,7 @@ export default function WorkIndex() {
 
   return (
     <div>
-      <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-x-6 gap-y-3 border-y border-ink/15 py-4">
+      <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-2.5">
         {(["All", ...categories] as const).map((c) => (
           <button
             key={c}
@@ -82,10 +85,10 @@ export default function WorkIndex() {
               const vis = c === "All" ? projects : projects.filter((p) => p.categories.includes(c));
               if (vis.length && !vis.find((p) => p.slug === active)) activate(vis[0].slug);
             }}
-            className={`label flex items-baseline gap-1.5 py-1 transition-colors ${filter === c ? "text-burgundy" : "text-graphite hover:text-ink"}`}
+            className={`pixel hard-sm flex items-center gap-1.5 px-3 py-1.5 transition-[transform,background-color] duration-200 ${filter === c ? "-translate-y-0.5 bg-ink text-ivory" : "bg-[#fffaf0] hover:-translate-y-0.5 hover:bg-marigold"}`}
           >
-            <span className={filter === c ? "underline decoration-1 underline-offset-[6px]" : ""}>{c}</span>
-            <sup className="opacity-70">{c === "All" ? projects.length : counts[c]}</sup>
+            <span>{c}</span>
+            <span>{c === "All" ? projects.length : counts[c]}</span>
           </button>
         ))}
       </div>
@@ -94,60 +97,67 @@ export default function WorkIndex() {
       </p>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.25fr_1fr]">
-        <ol ref={list} className="flex flex-col">
-          {visible.map((p) => (
-            <li key={p.slug} className="border-b border-ink/15">
-              <Link
-                href={`/work/${p.slug}`}
-                onClick={open(p.slug)}
-                onMouseEnter={() => activate(p.slug)}
-                onFocus={() => activate(p.slug)}
-                className="group grid grid-cols-[2.6rem_1fr] gap-x-4 py-5 md:grid-cols-[3.5rem_1fr_auto] md:items-baseline"
-              >
-                <span className={`label pt-1 transition-colors ${active === p.slug ? "text-burgundy" : "text-graphite"}`}>{p.index}</span>
-                <span>
-                  <span data-thumb className="mb-4 block aspect-[16/9] overflow-hidden lg:hidden">
-                    <ProjectCover project={p} />
+        <ol ref={list} className="hard flex flex-col self-start bg-[#fffaf0]">
+          {visible.map((p) => {
+            const id = idOf(p.slug);
+            const on = active === p.slug;
+            return (
+              <li key={p.slug} className="border-b-2 border-ink last:border-b-0">
+                <Link
+                  href={`/work/${p.slug}`}
+                  onClick={open(p.slug)}
+                  onMouseEnter={() => activate(p.slug)}
+                  onFocus={() => activate(p.slug)}
+                  className={`group grid grid-cols-[3rem_1fr] gap-x-4 px-4 py-4 transition-colors md:grid-cols-[3rem_1fr_auto] md:items-center ${on ? "bg-marigold" : "hover:bg-manila"}`}
+                >
+                  <span className="grid h-12 w-12 place-items-center border-2 border-ink" style={{ background: id.bar }}>
+                    <PixelIcon name={id.icon} size={30} />
                   </span>
-                  <span
-                    className={`display block text-[clamp(2rem,4.4vw,4rem)] transition-[transform,color] duration-700 ease-[var(--ease-expo)] ${
-                      active === p.slug ? "translate-x-2 text-burgundy" : ""
-                    }`}
-                  >
-                    {p.title}
+                  <span className="min-w-0">
+                    <span data-thumb className="mb-3 block aspect-[16/9] overflow-hidden border-2 border-ink lg:hidden">
+                      <ProjectCover project={p} />
+                    </span>
+                    <span className="flex items-baseline gap-3">
+                      <span className={`pixel text-[11px] ${on ? "" : "text-burgundy"}`}>{p.index}</span>
+                      <span className={`display block text-[clamp(1.7rem,3vw,2.6rem)] leading-none transition-transform duration-300 ${on ? "translate-x-1" : ""}`}>{p.title}</span>
+                    </span>
+                    <span className={`mt-1 block ${on ? "" : "text-graphite"}`}>{p.kicker}</span>
                   </span>
-                  <span className="mt-1 block text-graphite">{p.kicker}</span>
-                </span>
-                <span className="label col-start-2 mt-3 text-graphite md:col-start-auto md:mt-0 md:text-right">
-                  {p.status}
-                  {p.period ? <><br />{p.period}</> : null}
-                </span>
-              </Link>
-            </li>
-          ))}
+                  <span className={`pixel col-start-2 mt-2 text-[11px] md:col-start-auto md:mt-0 md:text-right ${on ? "" : "text-graphite"}`}>
+                    {p.status}
+                    {p.period ? <><br />{p.period}</> : null}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ol>
 
         <div className="hidden lg:block">
-          <div className="sticky top-[calc(var(--header-h)+2rem)] [perspective:1400px]" aria-hidden="true">
-            <div ref={stage} className="relative aspect-[4/3.4] [transform-style:preserve-3d]">
+          <div className="sticky top-[calc(var(--header-h)+2rem)] [perspective:1400px]">
+            <div ref={stage} className="relative aspect-[4/3.3] [transform-style:preserve-3d]" aria-hidden="true">
               {history.map((s, i) => (
                 <div
                   key={s}
-                  className="absolute inset-x-0 top-0 aspect-[4/3] opacity-80 transition-transform duration-1000 ease-[var(--ease-expo)]"
-                  style={{ transform: `translate3d(${-(i + 1) * 28}px, ${-(i + 1) * 22}px, ${-(i + 1) * 120}px)`, filter: `saturate(0.6) brightness(${0.9 - i * 0.12})` }}
+                  className="hard absolute inset-x-0 top-0 aspect-[4/3] overflow-hidden transition-transform duration-1000 ease-[var(--ease-expo)]"
+                  style={{ transform: `translate3d(${-(i + 1) * 26}px, ${-(i + 1) * 20}px, ${-(i + 1) * 110}px) rotate(${i ? -3 : 2}deg)` }}
                 >
                   <ProjectCover project={byslug(s)} />
                 </div>
               ))}
-              <div ref={front} className="absolute inset-x-0 top-0 aspect-[4/3] shadow-[0_40px_80px_-30px_rgb(28_30_27/0.45)]" style={{ transform: "translateZ(40px)" }}>
-                <ProjectCover project={byslug(active)} />
+              <div ref={front} className="absolute inset-x-0 top-0" style={{ transform: "translateZ(40px)" }}>
+                <RetroWindow title={idOf(active).file} icon={idOf(active).icon} bar={idOf(active).bar}>
+                  <div className="aspect-[4/3] overflow-hidden">
+                    <ProjectCover project={byslug(active)} />
+                  </div>
+                </RetroWindow>
               </div>
             </div>
-            <div className="mt-4 flex justify-between">
-              <p className="label text-graphite">{byslug(active).categories.join(" / ")}</p>
-              <p className="label text-burgundy">Open case study →</p>
+            <div className="sheet mt-10 p-5">
+              <p className="pixel text-burgundy">{byslug(active).categories.join(" / ")}</p>
+              <p className="mt-2 leading-relaxed">{byslug(active).summary}</p>
+              <p className="pixel mt-3 flex items-center gap-1.5">open case study <PixelIcon name="arrow" size={12} /></p>
             </div>
-            <p className="mt-4 max-w-md text-graphite">{byslug(active).summary}</p>
           </div>
         </div>
       </div>

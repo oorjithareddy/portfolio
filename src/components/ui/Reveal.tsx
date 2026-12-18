@@ -94,11 +94,10 @@ export function ScrubText({ text, className = "" }: { text: string; className?: 
 
 export function Plate({ n, children, className = "" }: { n: string; children: ReactNode; className?: string }) {
   return (
-    <div className={`label flex items-center gap-3 ${className}`}>
-      <span className="reg text-burgundy" aria-hidden="true" />
-      <span>Plate {n}</span>
-      <span className="h-px w-10 bg-current opacity-30" aria-hidden="true" />
-      <span className="opacity-70">{children}</span>
-    </div>
+    <p className={`pixel hard-sm inline-flex w-fit -rotate-1 items-center gap-2 bg-marigold px-2.5 py-1.5 text-ink ${className}`}>
+      <span aria-hidden="true">✦</span>
+      <span>{children}</span>
+      <span>/{n.toLowerCase()}</span>
+    </p>
   );
 }
